@@ -88,21 +88,35 @@
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| voir l'accueil et les tarifs publics | oui | oui | oui | oui |
+| s'inscrire et se connecter| oui | | | |
+| Modifier son profil et son mot de passe | Non | oui | oui| oui|
+| Lister, voir, créer et modifier propriétaires et animaux | Non | oui | oui | Non |
+| Supprimer un propriétaire ou un animal | Non | Non | oui | Non |
+| Créer un passage, ses consultations et ses lignes facturées |Non | oui | oui | Non |
+| Saisir le diagnostic et le traitement | Non | Non|oui | Non |
+| Changer le statut d'un passage (terminé, payé, annulé) | Non | oui | oui | Non |
+| Gérer les catégories, les actes et les produits | Non | Non | oui | Non |
+| Consulter le tableau de bord | Non | Non |oui | Non |
+| Activer un compte, attribuer un rôle | Non | Non | Non | oui |
+| Consulter le journal des actions (niveau 3) | Non | Non | oui | oui |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| F1 — Authentification : comment stocker un mot de passe en sécurité ? Session ou jeton : quelle différence ? | On ne stocke jamais le mot de passe en dur et clair mais il faut hasher avec`password_hash()`et utiliser `password_verify()` pour l'authentification. Une session garde l'état côté serveur alors qu'un jeton porte lui-même les informations, signé, sans état côté serveur. |  |
+| F2 - Autorisation : Authentification et autorisation : quelle différence ? et Où vérifier les droits ? | L'authentification sert à savoir qui tu es (e-mail et mot de passe), l'autorisation à savoir ce que tu as le droit de faire selon ton rôle . Les droits se vérifient côté backend, au niveau du routage, car masquer un bouton n'est pas fiable : on peut le contourner depuis le navigateur. La vérification se fait à chaque requête, avant l'action, via un filtre ou middleware FlightPHP. | | 
+| F3 — Navigation : que désigne une route ? Comment traiter une adresse inexistante ? | Une route associe une méthode HTTP et un chemin (`GET /customers/@id`) au contrôleur qui répond. Si aucune route ne correspond, on renvoie le code 404 avec une page personnalisée (`notFound` dans Flight), sans données et avec lien de retour  | |
+| F7 : Suppression : Suppression logique ou définitive ? et Que devient une donnée liée ? | Suppression logique : on ne efface pas la ligne, on remplit une date (deleted_at) pour la masquer, ce qui garde l'historique ; la suppression définitive l'efface pour toujours. Les données liées (animaux, factures) restent intactes et gardent leur référence, sinon les clés étrangères refuseraient la suppression ou casseraient l'historique. | |
 
 ---
 
