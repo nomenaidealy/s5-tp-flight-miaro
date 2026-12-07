@@ -1,0 +1,132 @@
+
+DROP TABLE IF EXISTS order_lines;
+DROP TABLE IF EXISTS consultations;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS animal_owners;
+DROP TABLE IF EXISTS animals;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
+    id            INTEGER PRIMARY KEY,
+    name          TEXT    NOT NULL,
+    email         TEXT    NOT NULL UNIQUE,
+    password_hash TEXT    NOT NULL,
+    role          TEXT    NULL CHECK (role IN ('user', 'manager', 'admin')),
+    is_active     INTEGER NOT NULL DEFAULT 0 CHECK (is_active IN (0, 1)),
+    created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+    updated_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+    
+    CHECK (is_active = 0 OR role IS NOT NULL)
+);
+
+
+CREATE TABLE customers (
+    id         INTEGER PRIMARY KEY,
+    last_name  TEXT NOT NULL,
+    first_name TEXT NULL,
+    phone      TEXT NOT NULL,
+    email      TEXT NULL,
+    address    TEXT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT NULL
+);
+
+
+CREATE TABLE animals (
+    id         INTEGER PRIMARY KEY,
+    name       TEXT NOT NULL,
+    species    TEXT NOT NULL,
+    breed      TEXT NULL,
+    sex        TEXT NOT NULL DEFAULT '?' CHECK (sex IN ('M', 'F', '?')),
+    birth_date TEXT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT NULL
+);
+
+
+CREATE TABLE animal_owners (
+    animal_id   INTEGER NOT NULL REFERENCES animals (id),
+    customer_id INTEGER NOT NULL REFERENCES customers (id),
+    is_primary  INTEGER NOT NULL DEFAULT 0 CHECK (is_primary IN (0, 1)),
+    since       TEXT    NULL,
+    until       TEXT    NULL,
+    PRIMARY KEY (animal_id, customer_id)
+);
+
+
+CREATE UNIQUE INDEX ux_animal_primary_owner
+    ON animal_owners (animal_id)
+    WHERE is_primary = 1 AND until IS NULL;
+
+CREATE INDEX ix_animal_owners_customer ON animal_owners (customer_id);
+
+
+CREATE TABLE categories (
+    id   INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE products (
+    id          INTEGER PRIMARY KEY,
+    category_id INTEGER NOT NULL REFERENCES categories (id),
+    name        TEXT    NOT NULL,
+    unit_price  INTEGER NOT NULL CHECK (unit_price >= 0),
+    is_active   INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    deleted_at  TEXT    NULL
+);
+
+CREATE INDEX ix_products_category ON products (category_id);
+
+
+CREATE TABLE orders (
+    id          INTEGER PRIMARY KEY,
+    customer_id INTEGER NOT NULL REFERENCES customers (id),  
+    created_by  INTEGER NOT NULL REFERENCES users (id),
+    visit_date  TEXT    NOT NULL,
+    status      TEXT    NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'done', 'paid', 'cancelled')),
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+    updated_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX ix_orders_customer   ON orders (customer_id);
+CREATE INDEX ix_orders_visit_date ON orders (visit_date);
+
+
+CREATE TABLE consultations (
+    id           INTEGER PRIMARY KEY,
+    order_id     INTEGER NOT NULL REFERENCES orders (id),
+    animal_id    INTEGER NOT NULL REFERENCES animals (id),
+    reason       TEXT    NOT NULL,
+    weight_kg    REAL    NULL CHECK (weight_kg IS NULL OR weight_kg > 0),
+    diagnosis    TEXT    NULL,
+    treatment    TEXT    NULL,
+    diagnosed_by INTEGER NULL REFERENCES users (id),
+    created_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+    updated_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (order_id, animal_id), 
+    UNIQUE (id, order_id)         
+);
+
+CREATE INDEX ix_consultations_animal ON consultations (animal_id);
+
+
+CREATE TABLE order_lines (
+    id              INTEGER PRIMARY KEY,
+    order_id        INTEGER NOT NULL REFERENCES orders (id),
+    consultation_id INTEGER NULL,
+    product_id      INTEGER NOT NULL REFERENCES products (id),
+    quantity        INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price      INTEGER NOT NULL CHECK (unit_price >= 0),  
+  
+    FOREIGN KEY (consultation_id, order_id) REFERENCES consultations (id, order_id)
+);
+
+CREATE INDEX ix_order_lines_order        ON order_lines (order_id);
+CREATE INDEX ix_order_lines_consultation ON order_lines (consultation_id);
+
