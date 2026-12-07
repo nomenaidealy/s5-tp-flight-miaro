@@ -23,10 +23,10 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
+| 1 | Organisation du binôme | Terminé | 07/12/26 |
+| 2 | Environnement installé | Terminé | 07/12/26 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/26 |
+| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | … |
@@ -77,8 +77,13 @@
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
 
+- Requête : le navigateur envoie un GET / au serveur PHP, qui redirige  vers public/index.php.
+
+- index.php charge la config, Twig et les routes. Flight cherche la route qui correspond à la méthode et à l'URL, puis appelle le contrôleur (HomeController::index()). Aucune correspondance : page 404.
+
+- Réponse : le contrôleur prépare les données, Twig génère le HTML à partir de home.twig, et Flight renvoie ce HTML au navigateur.
+   
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
