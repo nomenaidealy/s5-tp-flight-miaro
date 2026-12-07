@@ -59,6 +59,7 @@
         "start": "@php -S localhost:8000 -t public",
         "test": "phpunit",
         "analyse": "phpstan analyse --memory-limit=512M",
+        "db:reset": "@php database/reset.php",
         "phpstan": "@analyse",
         "check": [
             "@test",
