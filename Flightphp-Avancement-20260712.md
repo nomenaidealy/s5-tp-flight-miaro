@@ -47,7 +47,11 @@
 **Règles de travail :**
 - Branche dev pour le développement
 - Branche dev-`fonctionnalité` pour une fonctionnalité
-- Messages de commit : [feat] pour de nouvelles fonctionnalités et [fix] pour des corrections
+- Messages de commit :
+    - [feat] pour de nouvelles fonctionnalités
+    - [fix] pour des corrections
+    - [docs] pour la documentation
+    - [chore] pour les fichiers de configuration
 
 **Difficultés rencontrées :** Aucune
 
