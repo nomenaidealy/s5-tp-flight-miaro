@@ -13,7 +13,7 @@
 | ETU 2 (numéro étudiant du membre 2) | 4074 |
 | Contexte choisi (gargote, papeterie, autre) | veterinaire |
 | Nom du projet | Miaro |
-| Adresse du dépôt Git | … |
+| Adresse du dépôt Git | https://github.com/nomenaidealy/s5-tp-flight-miaro |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -37,34 +37,39 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [X] Contexte et nom du projet choisis
+- [X] Dépôt Git partagé créé, les deux membres y ont accès
+- [X] `.gitignore` en place (au minimum `vendor/`)
+- [X] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** ETU2 s'est chargé de la création du repository et ETU 1 s'est chargé de l'initialisation du projet avec composer create-project (.gitignore créé automatiquement).
 
-**Difficultés rencontrées :** …
+**Règles de travail :**
+- Branche dev pour le développement
+- Branche dev-`fonctionnalité` pour une fonctionnalité
+- Messages de commit : [feat] pour de nouvelles fonctionnalités et [fix] pour des corrections
+
+**Difficultés rencontrées :** Aucune
 
 ---
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : 8.5.4)
+- [x] Composer installé (version : 2.9.7)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** Aucunes
 
 ---
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [w] Choix de départ : ~~minimal~~ / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
