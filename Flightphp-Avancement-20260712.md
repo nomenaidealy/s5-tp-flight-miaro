@@ -96,7 +96,18 @@
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| voir l'accueil et les tarifs publics | oui | oui | oui | oui |
+| s'inscrire et se connecter| oui | | | |
+| Modifier son profil et son mot de passe | Non | oui | oui| oui|
+| Lister, voir, créer et modifier propriétaires et animaux | Non | oui | oui | Non |
+| Supprimer un propriétaire ou un animal | Non | Non | oui | Non |
+| Créer un passage, ses consultations et ses lignes facturées |Non | oui | oui | Non |
+| Saisir le diagnostic et le traitement | Non | Non|oui | Non |
+| Changer le statut d'un passage (terminé, payé, annulé) | Non | oui | oui | Non |
+| Gérer les catégories, les actes et les produits | Non | Non | oui | Non |
+| Consulter le tableau de bord | Non | Non |oui | Non |
+| Activer un compte, attribuer un rôle | Non | Non | Non | oui |
+| Consulter le journal des actions (niveau 3) | Non | Non | oui | oui |
 
 **Pistes de recherche traitées :**
 
