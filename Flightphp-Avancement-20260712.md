@@ -123,7 +123,7 @@
 ## Étape 5 : Modèle de données et base SQLite
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
-- [] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [x] Fichier `seed.sql` avec des données de démonstration
 - [x] Base SQLite créée à partir des scripts
