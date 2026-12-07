@@ -88,9 +88,9 @@
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -102,7 +102,10 @@
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| F1 — Authentification : comment stocker un mot de passe en sécurité ? Session ou jeton : quelle différence ? | On ne stocke jamais le mot de passe en dur et clair mais il faut crypter avec`password_hash()`et utiliser `password_verify()` pour l'authentification. Une session garde l'état côté serveur alors qu'un jeton porte lui-même les informations, signé, sans état côté serveur. |  |
+| F3 — Navigation : que désigne une route ? Comment traiter une adresse inexistante ? | Une route associe une méthode HTTP et un chemin (`GET /customers/@id`) au contrôleur qui répond. Si aucune route ne correspond, on renvoie le code 404 avec une page personnalisée (`notFound` dans Flight), sans données et lien de retour | |
+
+
 
 ---
 
