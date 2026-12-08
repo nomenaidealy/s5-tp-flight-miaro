@@ -1,0 +1,44 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Passages{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Passages</h1>
+    <p><a class="btn" href="{{ base_url }}orders/new">Nouveau passage</a></p>
+
+    {% if orders is empty %}
+        <p>Aucun passage enregistré.</p>
+    {% else %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Date</th>
+                    <th>Propriétaire</th>
+                    <th>Créé par</th>
+                    <th>Total</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td>{{ o.id }}</td>
+                    <td>{{ o.visit_date|date('d/m/Y') }}</td>
+                    <td>{{ o.customer_name }}</td>
+                    <td>{{ o.created_by_name }}</td>
+                    <td>{{ o.total|number_format(0, ',', ' ') }} Ar</td>
+                    <td>
+                        {% set labels = {open: 'Brouillon', done: 'À régler', paid: 'Payé', cancelled: 'Annulé'} %}
+                        <span class="badge">{{ labels[o.status] ?? o.status }}</span>
+                    </td>
+                    <td><a href="{{ base_url }}orders/{{ o.id }}">Voir</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

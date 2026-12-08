@@ -163,4 +163,18 @@ class CustomerModel
             [$customerId, $customerId]
         );
     }
+
+    /** Liste courte pour les menus déroulants : id et nom des propriétaires non supprimés. */
+    public function options(): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT id, last_name || COALESCE(' ' || first_name, '') AS name
+               FROM customers
+              WHERE deleted_at IS NULL
+              ORDER BY last_name, first_name"
+        );
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
 }

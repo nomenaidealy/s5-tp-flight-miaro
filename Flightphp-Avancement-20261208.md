@@ -36,8 +36,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | terminé | 08/12/26-11:20 |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 1 | Produits et catégories | terminé | 08/12/26 |
+| 2 | Commandes et lignes de commande | Terminé | 08/12/26 |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
@@ -73,26 +73,29 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07/12/26 | les deux |
+| Création d'une commande avec plusieurs lignes | [x] | 08/12/2026 | ETU 1 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/26 | ETU 1 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/26 | ETU 1 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/26 | ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/26 | ETU 2 |
+| Un utilisateur ne modifie que ses propres commandes | [x]| 08/12/26  | ETU 1 |
+| Annulation d'une commande par le gestionnaire | [x] |08/12/26 | ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+ Le total d'un passage n'est pas stocké : la requête calcule SUM(quantity * unit_price) sur ses lignes à chaque affichage, il est donc recalculé dès qu'une ligne change. Le total affiché en JavaScript pendant la saisie n'est qu'une estimation. Le prix unitaire est copié du catalogue dans la ligne par la base au moment de l'ajout, et jamais lu depuis le formulaire. Un changement de tarif ne modifie donc pas les factures existantes.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Connecté en tant qu'utilisateur (Fanja, id 2), on ouvre /orders/18/edit, un passage créé par le vétérinaire : la réponse est une erreur 403. Un POST forgé sur la même adresse renvoie aussi 403, et le passage n'est pas modifié. Un POST forgé status=cancelled sur son propre passage renvoie 403 : l'annulation est réservée au gestionnaire.
+
+les statuts de la fiche (draft, validated, delivered, cancelled) correspondent dans Miaro à open, done, paid et cancelled, mieux adaptés à une clinique.
 
 ---
 
 ## Étape 3 : Tri, recherche et filtres
+
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|

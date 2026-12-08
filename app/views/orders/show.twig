@@ -1,0 +1,63 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Passage n° {{ order.id }}{% endblock %}
+
+{% block body %}
+{% set labels = {open: 'Brouillon', done: 'À régler', paid: 'Payé', cancelled: 'Annulé'} %}
+<div class="card">
+    <h1>Passage n° {{ order.id }}</h1>
+    <p>Propriétaire : {{ order.customer_name }}</p>
+    <p>Date : {{ order.visit_date|date('d/m/Y') }}</p>
+    <p>Créé par : {{ order.created_by_name }}</p>
+    <p>Statut : <span class="badge">{{ labels[order.status] ?? order.status }}</span></p>
+
+    <h2>Actes</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Acte</th>
+                <th>Quantité</th>
+                <th>Prix unitaire</th>
+                <th>Sous-total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in lines %}
+            <tr>
+                <td>{{ l.product_name }}</td>
+                <td>{{ l.quantity }}</td>
+                <td>{{ l.unit_price|number_format(0, ',', ' ') }} Ar</td>
+                <td>{{ l.line_total|number_format(0, ',', ' ') }} Ar</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p><strong>Total : {{ order.total|number_format(0, ',', ' ') }} Ar</strong></p>
+
+   <div>
+    {% if canEdit and order.status == 'open' %}
+        <a class="btn btn-secondary" href="{{ base_url }}orders/{{ order.id }}/edit">Modifier</a>
+        <form method="post" action="{{ base_url }}orders/{{ order.id }}/status">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="done">
+            <button class="btn" type="submit">Valider le passage</button>
+        </form>
+    {% endif %}
+
+    {% if canEdit and order.status == 'done' %}
+        <form method="post" action="{{ base_url }}orders/{{ order.id }}/status">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="paid">
+            <button class="btn" type="submit">Enregistrer le paiement</button>
+        </form>
+    {% endif %}
+
+    {% if (order.status == 'open' or order.status == 'done')
+        and current_user() and current_user().role == 'manager' %}
+        <a class="btn btn-danger" href="{{ base_url }}orders/{{ order.id }}/cancel">Annuler le passage</a>
+    {% endif %}
+
+    <a href="{{ base_url }}orders">Retour aux passages</a>
+</div>
+</div>
+{% endblock %}
