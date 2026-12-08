@@ -177,4 +177,78 @@ class CustomerModel
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
+
+    public function deleted(): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT c.id, c.last_name || COALESCE(' ' || c.first_name, '') AS name, c.deleted_at,
+                    (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id) AS orders_count
+               FROM customers c
+              WHERE c.deleted_at IS NOT NULL
+              ORDER BY c.deleted_at DESC"
+        );
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function findDeleted(int $id): ?array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM customers WHERE id = ? AND deleted_at IS NOT NULL');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    public function ordersCount(int $id): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE customer_id = ?');
+        $stmt->execute([$id]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function restore(int $id): void
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE customers SET deleted_at = NULL, updated_at = datetime('now') WHERE id = ? AND deleted_at IS NOT NULL"
+        );
+        $stmt->execute([$id]);
+    }
+
+    public function purge(int $id): bool
+    {
+        if ($this->findDeleted($id) === null || $this->ordersCount($id) > 0) {
+            return false;
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('SELECT animal_id FROM animal_owners WHERE customer_id = ?');
+            $stmt->execute([$id]);
+            $animalIds = array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+
+            $this->db->prepare('DELETE FROM animal_owners WHERE customer_id = ?')->execute([$id]);
+
+            $deleteAnimal = $this->db->prepare(
+                'DELETE FROM animals
+                  WHERE id = ?
+                    AND NOT EXISTS (SELECT 1 FROM animal_owners WHERE animal_id = animals.id)
+                    AND NOT EXISTS (SELECT 1 FROM consultations WHERE animal_id = animals.id)'
+            );
+            foreach ($animalIds as $animalId) {
+                $deleteAnimal->execute([$animalId]);
+            }
+
+            $this->db->prepare('DELETE FROM customers WHERE id = ? AND deleted_at IS NOT NULL')->execute([$id]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+
+        return true;
+    }
 }
