@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
+| 1 | Produits et catégories | terminé | 08/12/26-11:20 |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -54,14 +54,18 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 07/12/26 | les deux |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Liste des produits avec leur catégorie | [x] | 08/12/26 | ETU 2 |
+| Détail d'un produit | [x] | 08/12/26 | ETU 2 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 08/12/26 | ETU 1 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 08/12/26 | ETU 1 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
+- **products.category_id** est NOT NULL avec une clé étrangère vers **categories** : un produit appartient toujours à une catégorie qui existe.
+- **unit_price** est un INTEGER avec CHECK (>= 0), car l'ariary n'a pas de centimes. Les entiers évitent aussi les erreurs d'arrondi des REAL.
+- Pas de colonne **stock** : la clinique ne facture que des actes et des services (consultations, vaccins, chirurgie, soins), qui ne se comptent pas en inventaire. Les ventes de croquettes ont été retirées des données.
+- Un produit n'est jamais effacé : **is_active** le retire des formulaires et deleted_at des listes. Les factures qui y font référence restent donc valides.
+- Le nom de la catégorie est obtenu par jointure (une seule requête).
 
-…
 
 ---
 
