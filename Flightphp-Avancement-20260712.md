@@ -26,9 +26,9 @@
 | 1 | Organisation du binôme | Terminé | 07/12/26 |
 | 2 | Environnement installé | Terminé | 07/12/26 |
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/26 |
-| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/26 |
+| 5 | Modèle de données et base SQLite | Terminé | 07/12/26 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 08/12/26 |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
@@ -116,6 +116,8 @@
 | F1 — Authentification : comment stocker un mot de passe en sécurité ? Session ou jeton : quelle différence ? | On ne stocke jamais le mot de passe en dur et clair mais il faut hasher avec`password_hash()`et utiliser `password_verify()` pour l'authentification. Une session garde l'état côté serveur alors qu'un jeton porte lui-même les informations, signé, sans état côté serveur. |  |
 | F2 - Autorisation : Authentification et autorisation : quelle différence ? et Où vérifier les droits ? | L'authentification sert à savoir qui tu es (e-mail et mot de passe), l'autorisation à savoir ce que tu as le droit de faire selon ton rôle . Les droits se vérifient côté backend, au niveau du routage, car masquer un bouton n'est pas fiable : on peut le contourner depuis le navigateur. La vérification se fait à chaque requête, avant l'action, via un filtre ou middleware FlightPHP. | | 
 | F3 — Navigation : que désigne une route ? Comment traiter une adresse inexistante ? | Une route associe une méthode HTTP et un chemin (`GET /customers/@id`) au contrôleur qui répond. Si aucune route ne correspond, on renvoie le code 404 avec une page personnalisée (`notFound` dans Flight), sans données et avec lien de retour  | |
+| F4 — Liste : pagination côté client ou côté serveur ? Comment trier et filtrer sans tout charger ? | Côté client, tout est chargé puis découpé dans le navigateur ; côté serveur, la base ne renvoie que la page demandée (`LIMIT`/`OFFSET`). Tri et filtres se font dans la requête SQL (`ORDER BY`, `WHERE`). Notre application procède côté serveur. | |
+| F6 — Formulaire : où valider les données ? Comment éviter le double envoi ? | Toujours côté serveur, car la validation du navigateur peut être contournée. Double envoi : rediriger après chaque POST réussi (Post/Redirect/Get) et désactiver le bouton à l'envoi. | |
 | F7 : Suppression : Suppression logique ou définitive ? et Que devient une donnée liée ? | Suppression logique : on ne efface pas la ligne, on remplit une date (deleted_at) pour la masquer, ce qui garde l'historique ; la suppression définitive l'efface pour toujours. Les données liées (animaux, factures) restent intactes et gardent leur référence, sinon les clés étrangères refuseraient la suppression ou casseraient l'historique. | |
 
 ---
@@ -164,17 +166,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ x ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 08/12/26 | ETU 2 |
+| Pagination | [x] | 08/12/26 | ETU 2 |
+| Détail | [x] | 08/12/26 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [x] | 08/12/26 | ETU 2 |
+| Formulaire de création avec validation côté serveur | [x] | 08/12/26 | ETU 1 |
+| Modification | [x] | 08/12/26 | ETU 1 |
+| Suppression avec confirmation | [x] | 08/12/26 | Les deux (ETU 2 : suppression ; ETU 1 : jeton CSRF et messages) |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+- **Organisation :** contrôleur (requête), modèle (SQL avec `SimplePdo`), validateur séparé et testé ; routes groupées sous `/customers`.
+- **Liste :** pagination côté serveur (10 par page), recherche en requête préparée, tri limité à une liste blanche.
+- **Validation côté serveur :** erreurs → statut 422, valeurs conservées ; téléphone `0` ou `+261` acceptés mais enregistrement en base unique avec `0`.
+- **Erreurs :** page 404 personnalisée, jeton CSRF invalide → 400, aucun détail technique affiché.
+- **Envois :** POST + jeton CSRF, puis redirection et message flash ; suppression logique après confirmation.
 
 ---
 
