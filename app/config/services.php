@@ -19,6 +19,7 @@ use App\Utils\Config;
 use App\Utils\Csrf;
 use App\Utils\DatabaseFactory;
 use App\Utils\Flash;
+use App\Utils\FormToken;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -120,10 +121,14 @@ $session = new Session($sessionOptions);
 
 $csrf = new Csrf($session);
 $flash = new Flash($session);
+$formToken = new FormToken($session);
 
 $twig->addGlobal('csrf_token', ($csrf->token()));
-$twig->addFunction( new TwigFunction('flash_messages', function () use ($flash) {
+$twig->addFunction(new TwigFunction('flash_messages', function () use ($flash) {
     return $flash->pull();
+}));
+$twig->addFunction(new TwigFunction('form_token', function () use ($formToken) {
+    return $formToken->issue();
 }));
 
 // ---------------------------------------------------------------------------
@@ -156,7 +161,7 @@ if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }
 
-$twig->addFunction(new TwigFunction('current_user', function () use ($app){
+$twig->addFunction(new TwigFunction('current_user', function () use ($app) {
     return $app->make(Auth::class)->user();
 }));
 

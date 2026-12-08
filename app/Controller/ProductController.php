@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\ProductModel;
 use App\Utils\Csrf;
 use App\Utils\Flash;
+use App\Utils\FormToken;
 use App\Validation\ProductValidator;
 use flight\Engine;
 use App\Utils\ListParams;
@@ -19,6 +20,7 @@ class ProductController
     private ProductModel $products;
     private Csrf $csrf;
     private Flash $flash;
+    private FormToken $formToken;
     private ProductValidator $validator;
 
     /**
@@ -29,12 +31,14 @@ class ProductController
         ProductModel $products,
         Csrf $csrf,
         Flash $flash,
+        FormToken $formToken,
         ProductValidator $validator
     ) {
         $this->app       = $app;
         $this->products  = $products;
         $this->csrf      = $csrf;
         $this->flash     = $flash;
+        $this->formToken = $formToken;
         $this->validator = $validator;
     }
 
@@ -103,6 +107,12 @@ class ProductController
     public function store(): void
     {
         if (!$this->hasValidCsrf()) {
+            return;
+        }
+
+        if (!$this->formToken->consume($this->app->request()->data['form_token'] ?? null)) {
+            $this->flash->add('error', 'Ce formulaire a déjà été envoyé.');
+            $this->app->redirect('/products');
             return;
         }
 

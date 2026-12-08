@@ -57,7 +57,7 @@ class OrderValidator
                 $quantityRaw = $this->text($row['quantity'] ?? null);
 
                 // Ligne entièrement vide : ignorée
-                if ($productRaw === '' && $quantityRaw === '') {
+                if ($productRaw === '') {
                     continue;
                 }
 
