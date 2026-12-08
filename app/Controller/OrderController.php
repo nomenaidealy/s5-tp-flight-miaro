@@ -88,7 +88,7 @@ class OrderController
 
         // 3. Doit pouvoir modifier ce passage
         if (!$this->canEdit($order)) {
-            $this->app->halt(403, $this->forbidden());
+            $this->forbidden();
             return;
         }
 
@@ -97,7 +97,7 @@ class OrderController
         $status = is_string($raw) ? $raw : '';
         $me     = $this->auth->user();
         if ($status === 'cancelled' && ($me === null || $me['role'] !== 'manager')) {
-            $this->app->halt(403, $this->forbidden());
+            $this->forbidden();
             return;
         }
 
