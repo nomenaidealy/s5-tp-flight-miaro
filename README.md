@@ -6,6 +6,8 @@ Application web de gestion pour une **clinique vétérinaire**, réalisée en bi
 
 L'application permettra de gérer les propriétaires d'animaux, les animaux et leur dossier médical, les passages à la clinique (consultations et facturation) ainsi que le catalogue des actes et des produits. Quatre rôles sont prévus : visiteur, utilisateur, gestionnaire et administrateur.
 
+**Mot de passe unique sur tous les comptes de test : Miaro2026!**
+
 ---
 
 ## Prérequis
@@ -40,6 +42,14 @@ cp app/config/config_sample.php app/config/config.php
 cp .env.example .env
 ```
 ---
+
+### Base de données
+
+```bash
+pcomposer db:reset
+```
+
+Ce script crée `database.sqlite`, applique `database/schema.sql` puis charge les données de démonstration (`database/seed.sql`). Relancez-le pour repartir d'une base propre.
 
 ## Lancement
 

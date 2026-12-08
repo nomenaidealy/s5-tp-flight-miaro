@@ -6,7 +6,7 @@
 <div class="card">
     <h1>Créer un compte</h1>
 
-    <form method="post" action="{{ base_url }}register" onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+    <form method="post" action="{{ base_url }}register">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
         <div class="field">
