@@ -65,11 +65,12 @@ class AdminUserController
             return;
         }
 
-        $role   = (string) ($data['role'] ?? '');
+        $role   = is_string($data['role'] ?? null) ? $data['role'] : '';
         $active = isset($data['is_active']);
 
         if ($role !== '' && !array_key_exists($role, self::ROLES)) {
-            $this->app->halt(400, 'Rôle inconnu');
+            $this->flash->add('error', 'Rôle inconnu.');
+            $this->app->redirect('/admin/users');
             return;
         }
         if ($active && $role === '') {

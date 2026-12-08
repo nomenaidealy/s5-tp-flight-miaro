@@ -17,17 +17,19 @@
             method="post"
             id="customer-form"
             action="{{ base_url }}customers{{ editing ? '/' ~ customer.id ~ '/edit' : '' }}"
-            novalidate
+            {% if not editing %}autocomplete="off"{% endif %}
         >
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if not editing %}<input type="hidden" name="form_token" value="{{ form_token() }}">{% endif %}
 
             {% set fields = [
-            {name: 'last_name',  label: 'Nom',       type: 'text',  required: true,  max: 100, hint: ''},
-            {name: 'first_name', label: 'Prénom',    type: 'text',  required: false, max: 100,},
-            {name: 'phone',      label: 'Téléphone', type: 'tel',   required: true,  max: 20,  hint: 'Ex. 034 11 223 34 ou +261 34 11 223 34'},
-            {name: 'email',      label: 'E-mail',    type: 'email', required: false, max: 255, hint: 'Facultatif'},
-            {name: 'address',    label: 'Adresse',   type: 'text',  required: false, max: 255, hint: 'Facultative'},
-        ] %}
+                {name: 'last_name',  label: 'Nom',       type: 'text',  required: true,  max: 100, hint: ''},
+                {name: 'first_name', label: 'Prénom',    type: 'text',  required: false, max: 100, hint: ''},
+                {name: 'phone',      label: 'Téléphone', type: 'tel',   required: true,  max: 20,  hint: 'Ex. 034 11 223 34 ou +261 34 11 223 34',
+                    pattern: '[0-9+ ]{10,17}', title: 'Ex. 034 11 223 34 ou +261 34 11 223 34'},
+                {name: 'email',      label: 'E-mail',    type: 'email', required: false, max: 255, hint: 'Facultatif'},
+                {name: 'address',    label: 'Adresse',   type: 'text',  required: false, max: 255, hint: 'Facultative'},
+            ] %}
 
             {% for f in fields %}
                 <div class="field{{ errors[f.name] is defined ? ' field-error' : '' }}">
@@ -39,8 +41,8 @@
                         value="{{ values[f.name] ?? '' }}"
                         maxlength="{{ f.max }}"
                         {% if f.required %}required{% endif %}
-                        {% if errors[f.name] is defined %}aria-invalid="true"
-                        aria-describedby="{{ f.name }}-error"{% endif %}
+                        {% if f.pattern is defined %}pattern="{{ f.pattern }}" title="{{ f.title }}"{% endif %}
+                        {% if errors[f.name] is defined %}aria-invalid="true" aria-describedby="{{ f.name }}-error"{% endif %}
                     >
                     {% if errors[f.name] is defined %}
                         <p class="error" id="{{ f.name }}-error">{{ errors[f.name] }}</p>

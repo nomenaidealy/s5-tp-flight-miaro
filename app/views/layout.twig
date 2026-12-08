@@ -6,6 +6,7 @@
         <title>{% block title %}Miaro{% endblock %}</title>
         <link rel="stylesheet" href="{{ base_url }}css/miaro.css">
         <script src="{{ base_url }}js/miaro.js" nonce="{{ csp_nonce }}" defer></script>
+        <script src="{{ base_url }}js/live-search.js" nonce="{{ csp_nonce }}" defer></script>
         {% block head %}{% endblock %}
     </head>
     <body>
@@ -20,9 +21,12 @@
                 {% else %}
                     {% if me.role in ['user', 'manager'] %}
                         <a href="{{ base_url }}customers">Propriétaires</a>
+                        <a href="{{ base_url }}orders">Passages</a>
+                        <a href="{{ base_url }}products">Catalogue</a>
                     {% endif %}
                     {% if me.role == 'admin' %}
                         <a href="{{ base_url }}admin/users">Comptes</a>
+                        <a href="{{ base_url }}admin/trash">Corbeille</a>
                     {% endif %}
                     <span class="muted">{{ me.name }} ({{ {user: 'Utilisateur', manager: 'Gestionnaire', admin: 'Administrateur'} [me.role] }})</span>
                     <form method="post" action="{{ base_url }}logout" class="inline-form">

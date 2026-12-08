@@ -1,0 +1,51 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Corbeille{% endblock %}
+
+{% macro rows(type, items, labelKey, countKey, countLabel, csrf_token, base_url) %}
+    {% for i in items %}
+        <tr>
+            <td>{{ attribute(i, labelKey) }}</td>
+            <td>{{ i.deleted_at|date('d/m/Y') }}</td>
+            <td>{{ attribute(i, countKey) > 0 ? attribute(i, countKey) ~ ' ' ~ countLabel ~ (attribute(i, countKey) > 1 ? 's' : '') : '—' }}</td>
+            <td class="actions">
+                <form method="post" action="{{ base_url }}admin/trash/{{ type }}/{{ i.id }}/restore" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn-secondary">Restaurer</button>
+                </form>
+                {% if attribute(i, countKey) > 0 %}
+                    <span class="muted">Effacement impossible</span>
+                {% else %}
+                    <a href="{{ base_url }}admin/trash/{{ type }}/{{ i.id }}/purge" class="btn btn-danger">Supprimer définitivement</a>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+{% endmacro %}
+
+{% block body %}
+    <div class="card">
+        <h1>Corbeille</h1>
+        <p class="muted">Éléments supprimés par un gestionnaire. Un élément lié à une facture peut être restauré, mais pas effacé.</p>
+
+        <h2>Propriétaires supprimés</h2>
+        {% if customers is empty %}
+            <p class="empty">Aucun propriétaire dans la corbeille.</p>
+        {% else %}
+            <table class="table">
+                <thead><tr><th>Nom</th><th>Supprimé le</th><th>Passages</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>{{ _self.rows('customers', customers, 'name', 'orders_count', 'passage', csrf_token, base_url) }}</tbody>
+            </table>
+        {% endif %}
+
+        <h2>Produits supprimés</h2>
+        {% if products is empty %}
+            <p class="empty">Aucun produit dans la corbeille.</p>
+        {% else %}
+            <table class="table">
+                <thead><tr><th>Nom</th><th>Supprimé le</th><th>Lignes de facture</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>{{ _self.rows('products', products, 'name', 'lines_count', 'ligne', csrf_token, base_url) }}</tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

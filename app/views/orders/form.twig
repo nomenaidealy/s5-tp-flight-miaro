@@ -1,0 +1,142 @@
+{% extends 'layout.twig' %}
+
+{% set editing = order is not null %}
+{% set heading = editing ? 'Modifier le passage n° ' ~ order.id : 'Nouveau passage' %}
+
+{% macro line_row(i, line, products, errors) %}
+    {% set pErr = errors['lines.' ~ i ~ '.product_id'] ?? null %}
+    {% set qErr = errors['lines.' ~ i ~ '.quantity'] ?? errors['lines.' ~ i ~ '.id'] ?? null %}
+    <tr>
+        <td>
+            <input type="hidden" name="lines[{{ i }}][id]" value="{{ line.id ?? '' }}">
+            <label for="line-{{ i }}-product" class="sr-only">Acte</label>
+            <select
+                id="line-{{ i }}-product"
+                name="lines[{{ i }}][product_id]"
+                {% if pErr %}aria-invalid="true"
+                aria-describedby="line-{{ i }}-product-error"{% endif %}
+            >
+                <option value="" data-price="0">Choisir un acte…</option>
+                {% set group = null %}
+                {% for p in products %}
+                    {% if p.category_name != group %}
+                        {% if group is not null %}</optgroup>{% endif %}
+                        <optgroup label="{{ p.category_name }}">
+                            {% set group = p.category_name %}
+                    {% endif %}
+                        <option
+                            value="{{ p.id }}"
+                            data-price="{{ p.unit_price }}"
+                            {% if (line.product_id ?? '') ~ '' == p.id ~ '' %}selected{% endif %}
+                        >
+                            {{ p.name }} · {{ p.unit_price|number_format(0, ',', ' ') }} Ar
+                        </option>
+                {% endfor %}
+                    {% if group is not null %}</optgroup>{% endif %}
+            </select>
+            {% if pErr %}<p class="error" id="line-{{ i }}-product-error">{{ pErr }}</p>{% endif %}
+        </td>
+        <td>
+            <label for="line-{{ i }}-quantity" class="sr-only">Quantité</label>
+            <input
+                type="text"
+                inputmode="numeric"
+                class="js-qty"
+                id="line-{{ i }}-quantity"
+                name="lines[{{ i }}][quantity]"
+                value="{{ line.quantity ?? '1' }}"
+                pattern="[0-9]{1,3}"
+                title="Nombre entier entre 1 et 999"
+                size="4"
+                {% if qErr %}aria-invalid="true"
+                aria-describedby="line-{{ i }}-quantity-error"{% endif %}
+            >
+            {% if qErr %}<p class="error" id="line-{{ i }}-quantity-error">{{ qErr }}</p>{% endif %}
+        </td>
+        <td><output>—</output></td>
+        <td><button type="button" class="btn-secondary js-remove" hidden>Retirer</button></td>
+    </tr>
+{% endmacro %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block head %}
+    <script src="{{ base_url }}js/order-form.js" nonce="{{ csp_nonce }}" defer></script>
+{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <h1>{{ heading }}</h1>
+
+        {% if errors is not empty %}
+            <div class="flash flash-error" role="alert">Le formulaire contient des erreurs : corrigez les champs indiqués.</div>
+        {% endif %}
+
+        <form method="post" id="order-form" action="{{ base_url }}orders{{ editing ? '/' ~ order.id ~ '/edit' : '' }}"
+        {% if not editing %}autocomplete="off"{% endif %}>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if not editing %}<input type="hidden" name="form_token" value="{{ form_token() }}">{% endif %}
+
+            <div class="field{{ errors.customer_id is defined ? ' field-error' : '' }}">
+                <label for="customer_id">Propriétaire <span aria-hidden="true">*</span></label>
+                <select
+                    id="customer_id"
+                    name="customer_id"
+                    required
+                    {% if errors.customer_id is defined %}aria-invalid="true"
+                    aria-describedby="customer_id-error"{% endif %}
+                >
+                    <option value="">Choisir…</option>
+                    {% for c in customers %}
+                        <option value="{{ c.id }}" {% if (values.customer_id ?? '') ~ '' == c.id ~ '' %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if errors.customer_id is defined %}<p class="error" id="customer_id-error">{{ errors.customer_id }}</p>{% endif %}
+            </div>
+
+            <div class="field{{ errors.visit_date is defined ? ' field-error' : '' }}">
+                <label for="visit_date">Date du passage <span aria-hidden="true">*</span></label>
+                <input
+                    type="date"
+                    id="visit_date"
+                    name="visit_date"
+                    value="{{ values.visit_date ?? '' }}"
+                    max="{{ 'now'|date('Y-m-d') }}"
+                    required
+                    {% if errors.visit_date is defined %}aria-invalid="true"
+                    aria-describedby="visit_date-error"{% endif %}
+                >
+                {% if errors.visit_date is defined %}<p class="error" id="visit_date-error">{{ errors.visit_date }}</p>{% endif %}
+            </div>
+
+            <h2>Actes</h2>
+            {% if errors.lines is defined %}<p class="error" role="alert">{{ errors.lines }}</p>{% endif %}
+
+            {% set lines = values.lines is defined and values.lines is iterable and values.lines is not empty ? values.lines : {0 : {}} %}
+            <table id="lines">
+                <thead>
+                    <tr><th>Acte</th><th>Quantité</th><th>Sous-total</th><th><span class="sr-only">Action</span></th></tr>
+                </thead>
+                <tbody data-next-index="{{ lines|length }}">
+                    {% for i, line in lines %}
+                        {{ _self.line_row(i, line is iterable ? line : {}, products, errors) }}
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <template id="line-template">{{ _self.line_row('__INDEX__', {}, products, {}) }}</template>
+
+            <p>
+                <button type="button" id="add-line" class="btn-secondary" hidden>+ Ajouter un acte</button>
+            </p>
+
+            <p><strong>Total estimé : <output id="order-total">0</output> Ar</strong>
+                <span class="muted">(le total définitif est calculé à l'enregistrement)</span></p>
+
+            <p>
+                <button type="submit">Enregistrer</button>
+                <a href="{{ base_url }}orders{{ editing ? '/' ~ order.id : '' }}">Annuler</a>
+            </p>
+        </form>
+    </div>
+{% endblock %}
