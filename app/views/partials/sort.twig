@@ -1,0 +1,10 @@
+{% macro th(label, key, sort, dir, query, path) %}
+    {% set active = sort == key %}
+    {% set next = active and dir == 'asc' ? 'desc' : 'asc' %}
+    <th{% if active %} aria-sort="{{ dir == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
+        <a href="{{ path }}?{{ query|merge({sort: key, dir: next})|url_encode }}">
+            {{- label -}}
+            {%- if active %} <span aria-hidden="true">{{ dir == 'asc' ? '▲' : '▼' }}</span>{% endif -%}
+        </a>
+    </th>
+{% endmacro %}
