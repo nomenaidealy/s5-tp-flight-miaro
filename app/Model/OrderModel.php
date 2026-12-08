@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Model;
 
 use flight\database\SimplePdo;
+use App\Utils\ListParams;
+use App\Utils\Paginator;
 use PDO;
 
 class OrderModel
@@ -14,6 +16,15 @@ class OrderModel
         'done'      => ['paid', 'cancelled'],
         'paid'      => [],
         'cancelled' => [],
+    ];
+
+    /** Colonnes tri */
+    public const SORTS = [
+        'date'      => 'visit_date',
+        'id'        => 'id',
+        'customer'  => 'customer_name',
+        'total'     => 'total',
+        'status'    => 'status'
     ];
 
     /** Colonnes communes à all() et find() : une seule requête, sans N+1. */
@@ -41,6 +52,46 @@ class OrderModel
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function search(array $filters, string $orderBy, int $page, int $perPage = 20): array
+    {
+        $where  = [];
+        $params = [];
+
+        if ($filters['q'] !== '') {
+            $where[]  = "(customer_name LIKE ? ESCAPE '\\' OR CAST(id AS TEXT) = ?)";
+            $params[] = ListParams::like($filters['q']);
+            $params[] = $filters['q'];
+        }
+        if ($filters['status'] !== '') {
+            $where[]  = 'status = ?';
+            $params[] = $filters['status'];
+        }
+
+        [$from, $to] = [$filters['from'], $filters['to']];
+        if ($from !== '' && $to !== '' && $from > $to) {
+            [$from, $to] = [$to, $from];
+        }
+        if ($from !== '') {
+            $where[]  = 'visit_date >= ?';
+            $params[] = $from;
+        }
+        if ($to !== '') {
+            $where[]  = 'visit_date <= ?';
+            $params[] = $to;
+        }
+
+        return Paginator::paginate(
+            $this->db,
+            '*',
+            'FROM (' . self::SELECT . ') AS t',
+            $where,
+            $params,
+            $orderBy . ', id DESC',
+            $page,
+            $perPage
+        );
     }
 
     public function find(int $id): ?array

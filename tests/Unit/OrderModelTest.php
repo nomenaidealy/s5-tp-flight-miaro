@@ -98,4 +98,59 @@ class OrderModelTest extends TestCase
 
         $this->assertNotContains(3, $ids);
     }
+
+    /** Filtres vides : à compléter selon le test. */
+    private function filters(array $override = []): array
+    {
+        return $override + ['q' => '', 'status' => '', 'from' => '', 'to' => ''];
+    }
+
+    public function testSearchFiltersByStatus(): void
+    {
+        $r = $this->model->search($this->filters(['status' => 'done']), 'visit_date DESC', 1);
+
+        $this->assertSame(3, $r['total']);
+    }
+
+    public function testSearchByCustomerName(): void
+    {
+        $r = $this->model->search($this->filters(['q' => 'Rakoto']), 'visit_date DESC', 1);
+
+        $this->assertGreaterThan(0, $r['total']);
+        foreach ($r['items'] as $order) {
+            $this->assertStringContainsString('Rakoto', $order['customer_name']);
+        }
+    }
+
+    public function testSearchDateRangeSwapsInvertedDates(): void
+    {
+        $from = date('Y-m-d', strtotime('-10 days'));
+        $to   = date('Y-m-d');
+
+        $normal   = $this->model->search($this->filters(['from' => $from, 'to' => $to]), 'id ASC', 1)['total'];
+        $inverted = $this->model->search($this->filters(['from' => $to, 'to' => $from]), 'id ASC', 1)['total'];
+
+        $this->assertGreaterThan(0, $normal);
+        $this->assertSame($normal, $inverted);
+    }
+
+    public function testSortByTotalIsGlobal(): void
+    {
+        $max = max(array_map(static fn (array $o): int => (int) $o['total'], $this->model->all()));
+
+        $r = $this->model->search($this->filters(), 'total DESC', 1, 5);
+
+        $this->assertSame($max, (int) $r['items'][0]['total']);
+        $this->assertSame(4, $r['pages']);
+    }
+
+    public function testPercentIsSearchedLiterally(): void
+    {
+        $this->assertSame(0, $this->model->search($this->filters(['q' => '%']), 'id ASC', 1)['total']);
+    }
+
+    public function testPageIsClampedToLastPage(): void
+    {
+        $this->assertSame(4, $this->model->search($this->filters(), 'id ASC', 99, 5)['page']);
+    }
 }
