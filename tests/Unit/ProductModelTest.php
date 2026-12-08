@@ -77,4 +77,36 @@ class ProductModelTest extends TestCase
         $this->assertSame('Produit modifié', $p['name']);
         $this->assertSame(0, (int) $p['is_active']);
     }
+
+    public function testSoftDeletedProductLeavesSearchAndActiveProducts(): void
+{
+    $this->model->softDelete(1);
+    $this->assertNull($this->model->find(1));
+    $ids = array_column($this->model->all(), 'id');
+    $this->assertNotContains(1, array_map('intval', $ids));
+    $this->assertContains(1, array_map('intval', array_column($this->model->deleted(), 'id')));
+}
+
+    public function testPurgeRefusedWhenUsedOnInvoice(): void
+    {
+        $this->model->softDelete(1);
+        $this->assertGreaterThan(0, $this->model->linesCount(1));
+        $this->assertFalse($this->model->purge(1));
+        $this->assertNotNull($this->model->findDeleted(1));
+    }
+
+    public function testPurgeUnusedProduct(): void
+    {
+        $this->model->softDelete(3);
+        $this->assertSame(0, $this->model->linesCount(3));
+        $this->assertTrue($this->model->purge(3));
+        $this->assertNull($this->model->findDeleted(3));
+    }
+
+    public function testRestoreProduct(): void
+    {
+        $this->model->softDelete(1);
+        $this->model->restore(1);
+        $this->assertNotNull($this->model->find(1));
+    }
 }

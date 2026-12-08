@@ -200,4 +200,32 @@ class ProductController
 
         return true;
     }
+
+    public function confirmDelete($id): void
+    {
+        $id = (int) $id;
+        $product = $this->products->find($id);
+        if ($product === null) {
+            $this->app->notFound();
+            return;
+        }
+        $this->app->render('products/delete', ['product' => $product]);
+    }
+
+    public function destroy($id): void
+    {
+        $id = (int) $id;
+        $token = $this->app->request()->data['csrf_token'] ?? null;
+        if (!$this->csrf->check(is_string($token) ? $token : null)) {
+            $this->app->halt(400, 'Requête invalide');
+            return;
+        }
+        if ($this->products->find($id) === null) {
+            $this->app->notFound();
+            return;
+        }
+        $this->products->softDelete($id);
+        $this->flash->add('success', 'Produit supprimé.');
+        $this->app->redirect('/products');
+    }
 }
