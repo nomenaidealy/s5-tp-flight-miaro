@@ -1,0 +1,37 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ customer.last_name }} {{ customer.first_name }}{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>{{ customer.last_name }} {{ customer.first_name }}</h1>
+    <p>Téléphone : {{ customer.phone }}</p>
+    <p>E-mail : {{ customer.email ?: '—' }}</p>
+    <p>Adresse : {{ customer.address ?: '—' }}</p>
+    <p class="muted">Ajouté le {{ customer.created_at|date('d/m/Y') }}</p>
+
+    <p>
+        <a href="{{ base_url }}customers/{{ customer.id }}/edit" class="btn btn-secondary">Modifier</a>
+        {% if current_user() and current_user().role == 'manager' %}
+            <a href="{{ base_url }}customers/{{ customer.id }}/delete" class="btn btn-danger">Supprimer</a>
+        {% endif %}
+        <a href="{{ base_url }}customers">Retour à la liste</a>
+    </p>
+</div>
+
+<div class="card">
+    <h2>Animaux</h2>
+    {% if animals is empty %}
+        <p>Aucun animal enregistré.</p>
+    {% else %}
+        <ul>
+            {% for a in animals %}
+                <li>
+                    {{ a.name }} ({{ a.species }})
+                    {% if a.is_primary %}<span class="badge">contact principal</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

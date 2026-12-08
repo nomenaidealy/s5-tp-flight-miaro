@@ -1,72 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}FlightPHP Skeleton{% endblock %}</title>
-    <style nonce="{{ csp_nonce }}">
-        :root {
-            --bg: #0f1419;
-            --panel: #1a2332;
-            --text: #e7ecf3;
-            --muted: #8b9bb4;
-            --accent: #3d8bfd;
-            --border: #2a3548;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-        a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        header {
-            border-bottom: 1px solid var(--border);
-            padding: 1rem 1.5rem;
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-            background: var(--panel);
-        }
-        header .brand { font-weight: 700; letter-spacing: 0.02em; }
-        header nav { display: flex; gap: 1rem; font-size: 0.95rem; }
-        main { max-width: 720px; margin: 2rem auto; padding: 0 1.5rem; }
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-        }
-        h1 { margin-top: 0; font-size: 1.75rem; }
-        .muted { color: var(--muted); font-size: 0.9rem; }
-        ul.posts { list-style: none; padding: 0; margin: 0; }
-        ul.posts li { padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
-        ul.posts li:last-child { border-bottom: none; }
-        code {
-            background: #0b1018;
-            padding: 0.15rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.9em;
-        }
-    </style>
-    {% block head %}{% endblock %}
-</head>
-<body>
-    <header>
-        <div class="brand">FlightPHP</div>
-        <nav>
-            <a href="{{ base_url }}">Home</a>
-            <a href="{{ base_url }}posts">Posts</a>
-            <a href="{{ base_url }}api/posts">API</a>
-        </nav>
-    </header>
-    <main>
-        {% block body %}{% endblock %}
-    </main>
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Miaro{% endblock %}</title>
+        <link rel="stylesheet" href="{{ base_url }}css/miaro.css">
+        <script src="{{ base_url }}js/miaro.js" nonce="{{ csp_nonce }}" defer></script>
+        {% block head %}{% endblock %}
+    </head>
+    <body>
+        <header>
+            <a href="{{ base_url }}" class="brand">Miaro</a>
+            <nav>
+                <a href="{{ base_url }}">Accueil</a>
+                {% set me = current_user() %}
+                {% if me is null %}
+                    <a href="{{ base_url }}login">Se connecter</a>
+                    <a href="{{ base_url }}register">Créer un compte</a>
+                {% else %}
+                    {% if me.role in ['user', 'manager'] %}
+                        <a href="{{ base_url }}customers">Propriétaires</a>
+                    {% endif %}
+                    {% if me.role == 'admin' %}
+                        <a href="{{ base_url }}admin/users">Comptes</a>
+                    {% endif %}
+                    <span class="muted">{{ me.name }} ({{ {user: 'Utilisateur', manager: 'Gestionnaire', admin: 'Administrateur'} [me.role] }})</span>
+                    <form method="post" action="{{ base_url }}logout" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit">Se déconnecter</button>
+                    </form>
+                {% endif %}
+            </nav>
+        </header>
+        <main>
+            {% for flash in flash_messages() %}
+                <div class="flash flash-{{ flash.type }}" role="status">{{ flash.message }}</div>
+            {% endfor %}
+            {% block body %}{% endblock %}
+        </main>
+    </body>
 </html>

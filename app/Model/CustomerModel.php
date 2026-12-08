@@ -1,0 +1,166 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Model;
+
+use flight\database\SimplePdo;
+
+class CustomerModel
+{
+    private SimplePdo $db;
+
+    public function __construct(SimplePdo $db)
+    {
+        $this->db = $db;
+    }
+
+    public function paginate(string $q, string $sort, string $dir, int $page, int $perPage = 10): array
+    {
+        $sorts = [
+            'last_name'  => 'last_name, first_name',
+            'created_at' => 'created_at',
+        ];
+        $orderBy   = $sorts[$sort] ?? $sorts['last_name'];
+        $direction = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
+
+        $where  = 'deleted_at IS NULL';
+        $params = [];
+        if ($q !== '') {
+            $where .= ' AND (last_name LIKE ? OR first_name LIKE ? OR phone LIKE ?)';
+            $like   = '%' . $q . '%';
+            $params = [$like, $like, $like];
+        }
+
+        $total  = (int) $this->db->fetchField("SELECT COUNT(*) FROM customers WHERE $where", $params);
+        $pages  = max(1, (int) ceil($total / $perPage));
+        $page   = min(max(1, $page), $pages);
+        $offset = ($page - 1) * $perPage;
+
+        $items = $this->db->fetchAll(
+            "SELECT * FROM customers WHERE $where
+             ORDER BY $orderBy $direction
+             LIMIT $perPage OFFSET $offset",
+            $params
+        );
+
+        return ['items' => $items, 'total' => $total, 'page' => $page, 'pages' => $pages];
+    }
+
+    public function find(int $id): ?array
+    {
+        $stmt = $this->db->runQuery(
+            'SELECT * FROM customers WHERE id = ? AND deleted_at IS NULL',
+            [$id]
+        );
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    public function currentAnimals(int $customerId): array
+    {
+        return $this->db->fetchAll(
+            'SELECT a.*, ao.is_primary
+             FROM animal_owners ao
+             JOIN animals a ON a.id = ao.animal_id
+             WHERE ao.customer_id = ?
+               AND ao.until IS NULL
+               AND a.deleted_at IS NULL
+             ORDER BY a.name',
+            [$customerId]
+        );
+    }
+
+    public function create(array $data): int
+    {
+        $this->db->runQuery(
+            'INSERT INTO customers (last_name, first_name, phone, email, address)
+             VALUES (?, ?, ?, ?, ?)',
+            $this->fields($data)
+        );
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function update(int $id, array $data): void
+    {
+        $params   = $this->fields($data);
+        $params[] = $id;
+        $this->db->runQuery(
+            "UPDATE customers
+             SET last_name = ?, first_name = ?, phone = ?, email = ?, address = ?,
+                 updated_at = datetime('now')
+             WHERE id = ? AND deleted_at IS NULL",
+            $params
+        );
+    }
+
+    public function softDelete(int $id): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $animalIds = $this->db->fetchAll(
+                'SELECT animal_id FROM animal_owners WHERE customer_id = ? AND until IS NULL',
+                [$id]
+            );
+
+            $this->db->runQuery(
+                "UPDATE customers SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL",
+                [$id]
+            );
+            $this->db->runQuery(
+                "UPDATE animal_owners SET until = date('now') WHERE customer_id = ? AND until IS NULL",
+                [$id]
+            );
+
+            foreach ($animalIds as $row) {
+                $animalId = $row['animal_id'];
+                $this->db->runQuery(
+                    "UPDATE animals SET deleted_at = datetime('now')
+                     WHERE id = ? AND deleted_at IS NULL
+                       AND NOT EXISTS (
+                           SELECT 1 FROM animal_owners WHERE animal_id = ? AND until IS NULL
+                       )",
+                    [$animalId, $animalId]
+                );
+            }
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    /** Les 5 champs, dans l'ordre des « ? » de create() et update(). */
+    private function fields(array $data): array
+    {
+        return [
+            $data['last_name']  ?? null,
+            $data['first_name'] ?? null,
+            $data['phone']      ?? null,
+            $data['email']      ?? null,
+            $data['address']    ?? null,
+        ];
+    }
+
+
+    public function orphanAnimals(int $customerId): array
+    {
+        return $this->db->fetchAll(
+            'SELECT a.*
+            FROM animal_owners ao
+            JOIN animals a ON a.id = ao.animal_id
+            WHERE ao.customer_id = ?
+            AND ao.until IS NULL
+            AND a.deleted_at IS NULL
+            AND NOT EXISTS (
+                SELECT 1 FROM animal_owners o2
+                WHERE o2.animal_id = a.id
+                    AND o2.customer_id <> ?
+                    AND o2.until IS NULL
+            )
+            ORDER BY a.name',
+            [$customerId, $customerId]
+        );
+    }
+}

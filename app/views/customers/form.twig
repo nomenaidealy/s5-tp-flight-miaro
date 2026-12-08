@@ -1,0 +1,59 @@
+{% extends 'layout.twig' %}
+
+{% set editing = customer is not null %}
+{% set heading = editing ? 'Modifier ' ~ customer.last_name ~ (customer.first_name ? ' ' ~ customer.first_name : '') : 'Nouveau propriétaire' %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <h1>{{ heading }}</h1>
+
+        {% if errors is not empty %}
+            <div class="flash flash-error" role="alert">Le formulaire contient des erreurs : corrigez les champs indiqués.</div>
+        {% endif %}
+
+        <form
+            method="post"
+            id="customer-form"
+            action="{{ base_url }}customers{{ editing ? '/' ~ customer.id ~ '/edit' : '' }}"
+            novalidate
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            {% set fields = [
+            {name: 'last_name',  label: 'Nom',       type: 'text',  required: true,  max: 100, hint: ''},
+            {name: 'first_name', label: 'Prénom',    type: 'text',  required: false, max: 100,},
+            {name: 'phone',      label: 'Téléphone', type: 'tel',   required: true,  max: 20,  hint: 'Ex. 034 11 223 34 ou +261 34 11 223 34'},
+            {name: 'email',      label: 'E-mail',    type: 'email', required: false, max: 255, hint: 'Facultatif'},
+            {name: 'address',    label: 'Adresse',   type: 'text',  required: false, max: 255, hint: 'Facultative'},
+        ] %}
+
+            {% for f in fields %}
+                <div class="field{{ errors[f.name] is defined ? ' field-error' : '' }}">
+                    <label for="{{ f.name }}">{{ f.label }}{% if f.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+                    <input
+                        type="{{ f.type }}"
+                        id="{{ f.name }}"
+                        name="{{ f.name }}"
+                        value="{{ values[f.name] ?? '' }}"
+                        maxlength="{{ f.max }}"
+                        {% if f.required %}required{% endif %}
+                        {% if errors[f.name] is defined %}aria-invalid="true"
+                        aria-describedby="{{ f.name }}-error"{% endif %}
+                    >
+                    {% if errors[f.name] is defined %}
+                        <p class="error" id="{{ f.name }}-error">{{ errors[f.name] }}</p>
+                    {% elseif f.hint %}
+                        <p class="muted">{{ f.hint }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <p>
+                <button type="submit" id="customer-submit">Enregistrer</button>
+                <a href="{{ base_url }}customers{{ editing ? '/' ~ customer.id : '' }}">Annuler</a>
+            </p>
+        </form>
+    </div>
+{% endblock %}

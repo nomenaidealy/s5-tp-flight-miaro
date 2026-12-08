@@ -1,30 +1,60 @@
 <?php
 
 /**
- * Application routes.
+ * Routes de l'application Miaro.
  *
  * @var \flight\net\Router $router
  * @var \flight\Engine<object> $app
  * @var \App\Utils\Config $config
+ * @var \Twig\Environment $twig  (créé dans services.php)
  */
 
+use App\Controller\AdminUserController;
+use App\Controller\AuthController;
+use App\Controller\CustomerController;
 use App\Controller\HomeController;
-use App\Controller\PostController;
+use App\Controller\RegisterController;
+use App\Middleware\RoleMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
-use App\Utils\DatabaseFactory;
+use App\Utils\Auth;
 use flight\net\Router;
 
-$router->group('', function (Router $router) use ($config) {
+$auth    = $app->make(Auth::class);
+$twigEnv = $twig;
+$staff   = new RoleMiddleware($app, $auth, $twigEnv, ['user', 'manager']);
+$manager = new RoleMiddleware($app, $auth, $twigEnv, ['manager']);
+$admin   = new RoleMiddleware($app, $auth, $twigEnv, ['admin']);
+$logged  = new RoleMiddleware($app, $auth, $twigEnv);
+
+$router->group('', function (Router $router) use ($staff, $manager, $admin, $logged) {
     $router->get('/', [HomeController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
-    if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/posts', [PostController::class, 'index']);
-        $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+    // Authentification
+    $router->get('/register', [RegisterController::class, 'show']);
+    $router->post('/register', [RegisterController::class, 'register']);
+    $router->get('/login', [AuthController::class, 'showLogin']);
+    $router->post('/login', [AuthController::class, 'login']);
+    $router->post('/logout', [AuthController::class, 'logout'])->addMiddleware($logged);
 
-        $router->group('/api', function (Router $router) {
-            $router->get('/posts', [PostController::class, 'apiIndex']);
-            $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
-        });
-    }
+    // Propriétaires : réservé aux rôles user et manager
+    $router->group('/customers', function (Router $router) use ($manager) {
+        $router->get('', [CustomerController::class, 'index']);
+        $router->post('', [CustomerController::class, 'store']);
+        $router->get('/new', [CustomerController::class, 'create']);
+        $router->get('/@id:[0-9]+', [CustomerController::class, 'show']);
+        $router->get('/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
+        $router->post('/@id:[0-9]+/edit', [CustomerController::class, 'update']);
+
+        // Suppression : gestionnaire seulement
+        $router->get('/@id:[0-9]+/delete', [CustomerController::class, 'confirmDelete'])
+            ->addMiddleware($manager);
+        $router->post('/@id:[0-9]+/delete', [CustomerController::class, 'destroy'])
+            ->addMiddleware($manager);
+    }, [$staff]);
+
+    // Administration des comptes : administrateur seulement
+    $router->group('/admin/users', function (Router $router) {
+        $router->get('', [AdminUserController::class, 'index']);
+        $router->post('/@id:[0-9]+', [AdminUserController::class, 'update']);
+    }, [$admin]);
 }, [SecurityHeadersMiddleware::class]);
