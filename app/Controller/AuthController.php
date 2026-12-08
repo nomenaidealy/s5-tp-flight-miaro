@@ -83,7 +83,7 @@ class AuthController
 
         $this->auth->logout();
         $this->flash->add('success', 'Vous êtes déconnecté.');
-        $this->app->redirect('/');
+        $this->app->redirect('/login');
     }
 
     private function renderLogin(string $email, string $next, ?string $error): void
