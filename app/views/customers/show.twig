@@ -12,7 +12,9 @@
 
     <p>
         <a href="{{ base_url }}customers/{{ customer.id }}/edit">Modifier</a>
-        <a href="{{ base_url }}customers/{{ customer.id }}/delete">Supprimer</a>
+        {% if current_user() and current_user().role == 'manager' %}
+            <a href="{{ base_url }}customers/{{ customer.id }}/delete">Supprimer</a>
+        {% endif %}
         <a href="{{ base_url }}customers">Retour à la liste</a>
     </p>
 </div>

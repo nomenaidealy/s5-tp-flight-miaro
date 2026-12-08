@@ -29,7 +29,7 @@
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/26 |
 | 5 | Modèle de données et base SQLite | Terminé | 07/12/26 |
 | 6 | Première entité de bout en bout (clients) | Terminé | 08/12/26 |
-| 7 | Authentification et rôles | À faire | … |
+| 7 | Authentification et rôles | Terminé | 08/12/26 |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -89,7 +89,7 @@
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
@@ -133,8 +133,6 @@
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-**Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
-
 **Entités retenues (9 tables) :** users, customers, animals, animal_owners, categories, products, orders, consultations, order_lines.
 
 **Clés :**
@@ -172,7 +170,7 @@
 | Page 404 pour un identifiant inexistant | [x] | 08/12/26 | ETU 2 |
 | Formulaire de création avec validation côté serveur | [x] | 08/12/26 | ETU 1 |
 | Modification | [x] | 08/12/26 | ETU 1 |
-| Suppression avec confirmation | [x] | 08/12/26 | Les deux (ETU 2 : suppression ; ETU 1 : jeton CSRF et messages) |
+| Suppression avec confirmation | [x] | 08/12/26 | les deux |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -188,15 +186,24 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 08/12/26 | ETU 2 |
+| Connexion avec mot de passe haché | [x] | 08/12/26 | ETU 1 |
+| Déconnexion | [x] | 08/12/26 | ETU 1 |
+| Protection des pages selon le rôle | [x] | 08/12/26 | ETU 2 |
+| Contrôle des droits sur chaque route | [x] | 08/12/26 | ETU 2 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+- Mauvais mot de passe et adresse inconnue → même message, statut 401 (pas d'indice sur les comptes existants).
+- `/login?next=//google.com` → reste sur Miaro (pas de redirection vers un autre site).
+- Formulaire envoyé sans jeton CSRF ou avec un faux jeton → 400.
+- Identifiant supprimé ou inexistant dans l'adresse (`/customers/25`, `/customers/9999`) → 404.
+- Injection SQL dans le tri (`?sort=…;DROP TABLE`) ou la recherche (`?q=' OR 1=1 --`) → aucun effet, la table est intacte.
+- Nom contenant `<script>` → affiché comme du texte, pas exécuté (échappement Twig).
+- Visiteur qui tape `/customers` → redirigé vers la connexion.
+- Secrétaire qui tape `/customers/3/delete` (GET ou POST) → 403, rien n'est supprimé.
+- Administrateur qui ouvre `/customers` → 403.
+- Compte désactivé pendant qu'il est connecté → déconnecté à la requête suivante.
 
 ---
 
@@ -228,7 +235,10 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 07/12/26 | 1h30 | Etape 1 à 3 | … | … |
+| 07/12/26 | 2h | Etape 4 et 5 | … | … |
+| 08/12/26 | 2h | Etape 6 et 7 | … | … |
+
 
 ---
 
