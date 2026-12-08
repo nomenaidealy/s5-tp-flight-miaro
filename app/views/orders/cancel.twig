@@ -1,0 +1,18 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Annuler le passage{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Annuler le passage n° {{ order.id }} ?</h1>
+    <p>Propriétaire : {{ order.customer_name }} · Total : {{ order.total|number_format(0, ',', ' ') }} Ar</p>
+    <p>Cette action est définitive : un passage annulé ne peut plus être modifié.</p>
+
+    <form method="post" action="{{ base_url }}orders/{{ order.id }}/status">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="status" value="cancelled">
+        <button class="btn btn-danger" type="submit">Confirmer l'annulation</button>
+        <a href="{{ base_url }}orders/{{ order.id }}">Retour</a>
+    </form>
+</div>
+{% endblock %}

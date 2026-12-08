@@ -34,11 +34,30 @@
     </table>
     <p><strong>Total : {{ order.total|number_format(0, ',', ' ') }} Ar</strong></p>
 
-    <p>
-        {% if canEdit and order.status == 'open' %}
-            <a class="btn" href="{{ base_url }}orders/{{ order.id }}/edit">Modifier</a>
-        {% endif %}
-        <a href="{{ base_url }}orders">Retour aux passages</a>
-    </p>
+   <div>
+    {% if canEdit and order.status == 'open' %}
+        <a class="btn btn-secondary" href="{{ base_url }}orders/{{ order.id }}/edit">Modifier</a>
+        <form method="post" action="{{ base_url }}orders/{{ order.id }}/status">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="done">
+            <button class="btn" type="submit">Valider le passage</button>
+        </form>
+    {% endif %}
+
+    {% if canEdit and order.status == 'done' %}
+        <form method="post" action="{{ base_url }}orders/{{ order.id }}/status">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="paid">
+            <button class="btn" type="submit">Enregistrer le paiement</button>
+        </form>
+    {% endif %}
+
+    {% if (order.status == 'open' or order.status == 'done')
+        and current_user() and current_user().role == 'manager' %}
+        <a class="btn btn-danger" href="{{ base_url }}orders/{{ order.id }}/cancel">Annuler le passage</a>
+    {% endif %}
+
+    <a href="{{ base_url }}orders">Retour aux passages</a>
+</div>
 </div>
 {% endblock %}
