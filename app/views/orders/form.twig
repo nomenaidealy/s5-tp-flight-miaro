@@ -70,7 +70,7 @@
             <div class="flash flash-error" role="alert">Le formulaire contient des erreurs : corrigez les champs indiqués.</div>
         {% endif %}
 
-        <form method="post" id="order-form" action="{{ base_url }}orders{{ editing ? '/' ~ order.id ~ '/edit' : '' }}" novalidate>
+        <form method="post" id="order-form" action="{{ base_url }}orders{{ editing ? '/' ~ order.id ~ '/edit' : '' }}" >
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
             <div class="field{{ errors.customer_id is defined ? ' field-error' : '' }}">
