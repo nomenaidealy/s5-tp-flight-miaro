@@ -1,0 +1,28 @@
+{% extends 'layout.twig' %}
+
+{% set label = type == 'customers' ? item.last_name ~ (item.first_name ? ' ' ~ item.first_name : '') : item.name %}
+
+{% block title %}Supprimer définitivement{% endblock %}
+
+{% block body %}
+    <div class="card card-narrow">
+        <h1>Supprimer définitivement « {{ label }} » ?</h1>
+
+        {% if blockers %}
+            <div class="flash flash-error" role="alert">Suppression impossible : {{ blockers }}.</div>
+            <p><a href="{{ base_url }}admin/trash" class="btn btn-secondary">Retour à la corbeille</a></p>
+        {% else %}
+            <div class="warning">
+                <p><strong>Cette action est irréversible.</strong></p>
+                {% if type == 'customers' %}
+                    <p>Ses liens avec ses animaux sont effacés, ainsi que les animaux qui n'ont plus aucun propriétaire ni consultation.</p>
+                {% endif %}
+            </div>
+            <form method="post" action="{{ base_url }}admin/trash/{{ type }}/{{ item.id }}/purge">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn-danger">Supprimer définitivement</button>
+                <a href="{{ base_url }}admin/trash" class="btn btn-secondary">Annuler</a>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}
