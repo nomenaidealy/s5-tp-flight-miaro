@@ -9,6 +9,7 @@ use App\Model\OrderModel;
 use App\Utils\Auth;
 use App\Utils\Csrf;
 use App\Utils\Flash;
+use App\Utils\ListParams;
 use App\Validation\OrderValidator;
 use flight\Engine;
 
@@ -45,8 +46,29 @@ class OrderController
 
     public function index(): void
     {
+        $query = (array) $this->app->request()->query->getData();
+
+        $filters = [
+            'q'      => ListParams::text($query, 'q'),
+            'status' => ListParams::oneOf($query, 'status', array_keys(OrderModel::TRANSITIONS)),
+            'from'   => ListParams::date($query, 'from'),
+            'to'     => ListParams::date($query, 'to'),
+        ];
+        $sort = ListParams::sort($query, OrderModel::SORTS, 'date', 'desc');
+        $perPage = ListParams::perPage($query);
+
+        $result = $this->orders->search($filters, $sort['orderBy'], ListParams::page($query), $perPage);
+
         $this->app->render('orders/index', [
-            'orders' => $this->orders->all(),
+            'result'  => $result,
+            'filters' => $filters,
+            'sort'    => $sort['sort'],
+            'dir'     => $sort['dir'],
+            'perPage' => $perPage,
+            'query'   => array_filter($filters + [
+                'sort' => $sort['sort'],
+                'dir' => $sort['dir'],
+                'per_page' => $perPage === 20 ? '' : $perPage], static fn($v): bool => $v !== ''),
         ]);
     }
 

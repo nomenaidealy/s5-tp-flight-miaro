@@ -64,4 +64,11 @@ final class ListParams
     {
         return '%' . addcslashes($text, '\\%_') . '%';
     }
+
+    public static function perPage(array $query, array $allowed = [10, 20, 50, 100], int $default = 20): int
+    {
+        $value = self::text($query, 'per_page');
+
+        return ctype_digit($value) && in_array((int) $value, $allowed, true) ? (int) $value : $default;
+    }
 }

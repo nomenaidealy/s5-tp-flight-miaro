@@ -11,7 +11,7 @@
         <p><a class="btn" href="{{ base_url }}products/new">Nouveau produit</a></p>
     {% endif %}
 
-    <form method="get" action="{{ base_url }}products">
+    <form method="get" action="{{ base_url }}products" class="filters" role="search">
         <div class="field">
             <label for="q">Recherche</label>
             <input type="search" id="q" name="q" value="{{ filters.q }}" data-live-search
@@ -37,14 +37,25 @@
             </select>
         </div>
 
+        <div class="field">
+            <label for="per_page">Par page</label>
+            <select id="per_page" name="per_page">
+                {% for n in [10, 20, 50, 100] %}
+                    <option value="{{ n }}" {% if perPage == n %}selected{% endif %}>{{ n }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
         <input type="hidden" name="sort" value="{{ sort }}">
         <input type="hidden" name="dir" value="{{ dir }}">
         <input type="hidden" name="page" value="1">
 
-        <button class="btn" type="submit">Filtrer</button>
-        {% if hasFilter %}
-            <a href="{{ base_url }}products">Effacer les filtres</a>
-        {% endif %}
+        <div class="actions">
+            <button class="btn" type="submit">Filtrer</button>
+            {% if hasFilter %}
+                <a href="{{ base_url }}products">Effacer les filtres</a>
+            {% endif %}
+        </div>
     </form>
 
     <p class="muted">{{ result.total }} produit{{ result.total > 1 ? 's' : '' }}</p>
