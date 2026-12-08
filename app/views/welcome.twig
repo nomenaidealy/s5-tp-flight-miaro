@@ -1,27 +1,60 @@
 {% extends 'layout.twig' %}
 
-{% block title %}Welcome — FlightPHP Skeleton{% endblock %}
+{% block title %}Accueil{% endblock %}
 
 {% block body %}
-<div class="card">
-    <h1>Welcome to FlightPHP</h1>
-    {% if message %}
-        <p>{{ message }}</p>
-    {% endif %}
-    <p class="muted">
-        Environment: <code>{{ env }}</code>
-        · Debug: <code>{{ debug ? 'on' : 'off' }}</code>
-    </p>
-</div>
-<div>
-    <p>Base connecte :{{customerCount}}  propriétaires enregistrés </p>
-</div>
-<div class="card">
-    <h2>Next steps</h2>
-    <ol>
-        <li>Read <code>AGENTS.md</code> for AI-friendly project rules</li>
-        <li>Run <code>php runway migrate</code> to create the sample posts table</li>
-        <li>Add a route in <code>app/config/routes.php</code> and a controller under <code>App\Controller</code></li>
-    </ol>
-</div>
+{% set me = current_user() %}
+
+{% if me is null %}
+    {# ----- Visiteur ----- #}
+    <section class="card hero">
+        <h1>Miaro, la gestion de votre clinique vétérinaire</h1>
+        <p>Propriétaires et animaux, passages et facturation, catalogue des actes : tout au même endroit.</p>
+        <p class="actions">
+            <a href="{{ base_url }}login" class="btn">Se connecter</a>
+            <a href="{{ base_url }}register" class="btn btn-secondary">Créer un compte</a>
+        </p>
+        <p class="muted">Un nouveau compte doit être activé par l'administrateur avant la première connexion.</p>
+    </section>
+{% else %}
+    {# ----- Utilisateur connecté ----- #}
+    <section class="hero">
+        <h1>Bonjour, {{ me.name }}</h1>
+        <p class="muted">{{ customerCount }} propriétaire{{ customerCount > 1 ? 's' : '' }} enregistré{{ customerCount > 1 ? 's' : '' }} à la clinique.</p>
+    </section>
+
+    <h2>Accès rapides</h2>
+    <ul class="shortcuts">
+        {% if me.role in ['user', 'manager'] %}
+            <li class="card">
+                <h3><a href="{{ base_url }}orders/new">Nouveau passage</a></h3>
+                <p class="muted">Enregistrer une visite et ses actes.</p>
+            </li>
+            <li class="card">
+                <h3><a href="{{ base_url }}orders">Passages</a></h3>
+                <p class="muted">Suivre les visites, valider et encaisser.</p>
+            </li>
+            <li class="card">
+                <h3><a href="{{ base_url }}customers">Propriétaires</a></h3>
+                <p class="muted">Rechercher un client et ses animaux.</p>
+            </li>
+            <li class="card">
+                <h3><a href="{{ base_url }}products">Catalogue</a></h3>
+                <p class="muted">
+                    {% if me.role == 'manager' %}Gérer les actes et leurs tarifs.{% else %}Consulter les actes et leurs tarifs.{% endif %}
+                </p>
+            </li>
+        {% endif %}
+        {% if me.role == 'admin' %}
+            <li class="card">
+                <h3><a href="{{ base_url }}admin/users">Comptes</a></h3>
+                <p class="muted">Activer les nouveaux comptes et attribuer les rôles.</p>
+            </li>
+        {% endif %}
+    </ul>
+{% endif %}
+
+{% if debug %}
+    <p class="muted env">Environnement : <code>{{ env }}</code> · débogage activé</p>
+{% endif %}
 {% endblock %}

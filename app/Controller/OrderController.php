@@ -14,7 +14,7 @@ use flight\Engine;
 
 class OrderController
 {
-    
+
     private $app;
 
     private OrderModel $orders;
@@ -24,7 +24,7 @@ class OrderController
     private Flash $flash;
     private OrderValidator $validator;
 
- 
+
     public function __construct(
         Engine $app,
         OrderModel $orders,
@@ -73,5 +73,174 @@ class OrderController
         $me = $this->auth->user();
         return $me !== null
             && ($me['role'] === 'manager' || (int) $order['created_by'] === (int) $me['id']);
+    }
+
+    public function create(): void
+    {
+        $customer = (string) ($this->app->request()->query['customer'] ?? '');
+
+        $this->renderForm(null, ['customer_id' => $customer, 'visit_date' => date('Y-m-d'), 'lines' => []], []);
+    }
+
+    public function store(): void
+    {
+        if (!$this->hasValidCsrf()) {
+            return;
+        }
+
+        $input  = $this->formInput();
+        $result = $this->validate($input, null);
+        if ($result['errors'] !== []) {
+            $this->app->response()->status(422);
+            $this->renderForm(null, $input, $result['errors']);
+            return;
+        }
+
+        $me   = $this->auth->user();
+        $data = $result['data'];
+        $id   = $this->orders->create($data['customer_id'], (int) $me['id'], $data['visit_date'], $data['lines']);
+
+        $this->flash->add('success', 'Passage créé.');
+        $this->app->redirect('/orders/' . $id);
+    }
+
+    public function edit($id): void
+    {
+        $order = $this->editableOrder((int) $id);
+        if ($order === null) {
+            return;
+        }
+
+        $lines = array_map(static fn(array $l): array => [
+            'id'         => $l['id'],
+            'product_id' => $l['product_id'],
+            'quantity'   => $l['quantity'],
+        ], $this->orders->lines((int) $order['id']));
+
+        $this->renderForm($order, [
+            'customer_id' => $order['customer_id'],
+            'visit_date'  => $order['visit_date'],
+            'lines'       => $lines,
+        ], []);
+    }
+
+    public function update($id): void
+    {
+        if (!$this->hasValidCsrf()) {
+            return;
+        }
+
+        $order = $this->editableOrder((int) $id);
+        if ($order === null) {
+            return;
+        }
+
+        $input  = $this->formInput();
+        $result = $this->validate($input, (int) $order['id']);
+        if ($result['errors'] !== []) {
+            $this->app->response()->status(422);
+            $this->renderForm($order, $input, $result['errors']);
+            return;
+        }
+
+        $data = $result['data'];
+        $this->orders->update((int) $order['id'], $data['customer_id'], $data['visit_date'], $data['lines']);
+
+        $this->flash->add('success', 'Passage modifié.');
+        $this->app->redirect('/orders/' . $order['id']);
+    }
+
+    private function editableOrder(int $id): ?array
+    {
+        $order = $this->orders->find($id);
+
+        if ($order === null) {
+            $this->app->notFound();
+            return null;
+        }
+
+        if (!$this->canEdit($order)) {
+            $this->app->response()->status(403);
+            $this->app->render('errors/403');
+            return null;
+        }
+
+        if ($order['status'] !== 'open') {
+            $this->flash->add('error', "Ce passage n'est plus modifiable.");
+            $this->app->redirect('/orders/' . $id);
+            return null;
+        }
+
+        return $order;
+    }
+
+    private function formInput(): array
+    {
+        $data  = $this->app->request()->data;
+        $lines = $data['lines'] ?? [];
+
+        return [
+            'customer_id' => $data['customer_id'] ?? '',
+            'visit_date'  => $data['visit_date'] ?? '',
+            'lines'       => is_array($lines) ? array_values($lines) : $lines,
+        ];
+    }
+
+    private function validate(array $input, ?int $orderId): array
+    {
+        $productIds = array_map('intval', array_column($this->products($orderId), 'id'));
+
+        return $this->validator->validate(
+            $input,
+            fn(int $id): bool => $this->customers->find($id) !== null,
+            static fn(int $id): bool => in_array($id, $productIds, true),
+            $orderId === null ? [] : $this->orders->lineIds($orderId)
+        );
+    }
+
+    private function products(?int $orderId): array
+    {
+        $products = $this->orders->activeProducts();
+        if ($orderId === null) {
+            return $products;
+        }
+
+        $known = array_map('intval', array_column($products, 'id'));
+        foreach ($this->orders->lines($orderId) as $line) {
+            if (!in_array((int) $line['product_id'], $known, true)) {
+                $products[] = [
+                    'id'            => $line['product_id'],
+                    'name'          => $line['product_name'] . ' (retiré du catalogue)',
+                    'unit_price'    => $line['unit_price'],
+                    'category_name' => 'Hors catalogue',
+                ];
+                $known[] = (int) $line['product_id'];
+            }
+        }
+
+        return $products;
+    }
+
+    private function renderForm(?array $order, array $values, array $errors): void
+    {
+        $this->app->render('orders/form', [
+            'order'     => $order,
+            'values'    => $values,
+            'errors'    => $errors,
+            'customers' => $this->customers->options(),
+            'products'  => $this->products($order === null ? null : (int) $order['id']),
+        ]);
+    }
+
+    private function hasValidCsrf(): bool
+    {
+        $token = $this->app->request()->data['csrf_token'] ?? null;
+
+        if (!$this->csrf->check(is_string($token) ? $token : null)) {
+            $this->app->halt(400, 'Requête invalide');
+            return false;
+        }
+
+        return true;
     }
 }
