@@ -69,54 +69,55 @@ class OrderController
 
 
     public function changeStatus($id): void
-{
-    $id = (int) $id;
+    {
+        $id = (int) $id;
 
-    // 1. CSRF
-    $token = $this->app->request()->data['csrf_token'] ?? null;
-    if (!$this->csrf->check(is_string($token) ? $token : null)) {
-        $this->app->halt(400, 'Requête invalide');
-        return;
-    }
+        // 1. CSRF
+        $token = $this->app->request()->data['csrf_token'] ?? null;
+        if (!$this->csrf->check(is_string($token) ? $token : null)) {
+            $this->app->halt(400, 'Requête invalide');
+            return;
+        }
 
-    // 2. 404
-    $order = $this->orders->find($id);
-    if ($order === null) {
-        $this->app->notFound();
-        return;
-    }
+        // 2. 404
+        $order = $this->orders->find($id);
+        if ($order === null) {
+            $this->app->notFound();
+            return;
+        }
 
-    // 3. Doit pouvoir modifier ce passage
-    if (!$this->canEdit($order)) {
-        $this->app->halt(403, $this->forbiddenPage());
-        return;
-    }
+        // 3. Doit pouvoir modifier ce passage
+        if (!$this->canEdit($order)) {
+            $this->app->halt(403, $this->forbidden());
+            return;
+        }
 
-    // 4. Annulation : gestionnaire seulement
-    $status = (string) ($this->app->request()->data['status'] ?? '');
-    $me     = $this->auth->user();
-    if ($status === 'cancelled' && ($me === null || $me['role'] !== 'manager')) {
-        $this->app->halt(403, $this->forbiddenPage());
-        return;
-    }
+        // 4. Annulation : gestionnaire seulement
+        $raw    = $this->app->request()->data['status'] ?? '';
+        $status = is_string($raw) ? $raw : '';
+        $me     = $this->auth->user();
+        if ($status === 'cancelled' && ($me === null || $me['role'] !== 'manager')) {
+            $this->app->halt(403, $this->forbidden());
+            return;
+        }
 
-    // 5. Transition autorisée ?
-    if (!$this->orders->canChange((string) $order['status'], $status)) {
-        $this->flash->add('error', 'Changement de statut impossible.');
+        // 5. Transition autorisée ?
+        if (!$this->orders->canChange((string) $order['status'], $status)) {
+            $this->flash->add('error', 'Changement de statut impossible.');
+            $this->app->redirect('/orders/' . $id);
+            return;
+        }
+
+        $this->orders->setStatus($id, $status);
+
+        $messages = [
+            'done'      => 'Passage validé',
+            'paid'      => 'Paiement enregistré',
+            'cancelled' => 'Passage annulé',
+        ];
+        $this->flash->add('success', $messages[$status] . '.');
         $this->app->redirect('/orders/' . $id);
-        return;
     }
-
-    $this->orders->setStatus($id, $status);
-
-    $messages = [
-        'done'      => 'Passage validé',
-        'paid'      => 'Paiement enregistré',
-        'cancelled' => 'Passage annulé',
-    ];
-    $this->flash->add('success', $messages[$status] . '.');
-    $this->app->redirect('/orders/' . $id);
-}
 
     public function confirmCancel($id): void
     {
@@ -133,9 +134,10 @@ class OrderController
         ]);
     }
 
-    private function forbiddenPage(): string
+    private function forbidden(): void
     {
-        return $this->app->get('twig')->render('errors/403.twig');
+        $this->app->response()->status(403);
+        $this->app->render('errors/403');
     }
 
     private function canEdit(array $order): bool
