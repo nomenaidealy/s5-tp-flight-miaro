@@ -36,8 +36,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | terminé | 08/12/26-11:20 |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 1 | Produits et catégories | terminé | 08/12/26 |
+| 2 | Commandes et lignes de commande | Terminé | 08/12/26 |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
