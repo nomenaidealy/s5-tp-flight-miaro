@@ -9,6 +9,7 @@ use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\Auth;
 use flight\net\Router;
 use Twig\Environment;
+use App\Controller\AuthController;
 
 $auth    = $app->make(Auth::class);
 $twigEnv = $app->get('twig');
@@ -38,4 +39,7 @@ $router->group('', function (Router $router) use ($config, $staff, $manager) {
 
     $router->get('/register', [RegisterController::class, 'show']);
     $router->post('/register', [RegisterController::class, 'register']);
+    $router->get('/login', [AuthController::class, 'showLogin']);
+    $router->post('/login', [AuthController::class, 'login']);
+    $router->post('/logout', [AuthController::class, 'logout']);
 }, [SecurityHeadersMiddleware::class]);
