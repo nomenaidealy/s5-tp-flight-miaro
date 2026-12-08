@@ -1,0 +1,323 @@
+/* =====================================================================
+   Miaro — charte « Clinique claire »
+   Maquettes : https://www.figma.com/design/WzgROoebqRlDH4r7pzMYBD
+   Contrastes vérifiés (WCAG 2.2 AA : 4,5:1 minimum pour le texte).
+   Aucune ressource externe : la CSP du squelette n'autorise que 'self'.
+   ===================================================================== */
+
+/* ---------- 1. Jetons (couleurs, espacements, typographie) ---------- */
+:root {
+  --fond: #F7F8F6;
+  --surface: #FFFFFF;
+  --bordure: #D9DFDC;
+  --texte: #1F2A28;          /* 13,9:1 sur le fond */
+  --texte-2: #5F6B68;        /* 5,2:1 sur le fond */
+  --principal: #2F7D6D;      /* 4,9:1 avec du texte blanc */
+  --principal-fonce: #24614F;
+  --accent: #B5543B;         /* 4,9:1 avec du texte blanc */
+  --accent-decor: #E07A5F;   /* décor uniquement : jamais pour du texte (2,95:1) */
+  --succes: #1B5E20;
+  --succes-fond: #E8F5E9;
+  --erreur: #B71C1C;
+  --erreur-fond: #FDECEA;
+  --danger: #C62828;         /* 5,6:1 avec du texte blanc */
+  --danger-fonce: #A31F1F;
+  --attente: #FFF4E5;
+
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 16px;
+  --espace-4: 24px;
+  --espace-5: 32px;
+  --rayon: 8px;
+  --cible: 44px;             /* hauteur minimale des zones cliquables */
+  --largeur: 1100px;         /* largeur maximale du contenu */
+
+  --police: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+h1 { font-size: 28px; line-height: 36px; margin: 0 0 var(--espace-4); }
+h2 { font-size: 20px; line-height: 28px; margin: 0 0 var(--espace-3); }
+p  { margin: 0 0 var(--espace-3); }
+
+a { color: var(--principal); font-weight: 500; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Focus clavier toujours visible */
+:focus-visible {
+  outline: 3px solid var(--principal);
+  outline-offset: 2px;
+}
+
+.muted { color: var(--texte-2); font-size: 14px; }
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'écran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 3. En-tête et navigation ---------- */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espace-3);
+  flex-wrap: wrap;
+  padding: 14px 40px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--principal);
+}
+.brand::before {               /* pastille du logo, purement décorative */
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-decor);
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-4);
+  flex-wrap: wrap;
+}
+header nav a { color: var(--texte); }
+header nav a:hover { color: var(--principal); }
+
+/* ---------- 4. Mise en page ---------- */
+main {
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 40px var(--espace-4);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: var(--espace-4);
+  margin-bottom: var(--espace-4);
+}
+
+/* Carte centrée pour les petits écrans : connexion, inscription, 403, 404 */
+.card-narrow { max-width: 440px; margin-left: auto; margin-right: auto; }
+.card-center { text-align: center; }
+
+/* ---------- 5. Boutons ---------- */
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cible);
+  padding: 10px 20px;
+  border: 1.5px solid var(--principal);
+  border-radius: var(--rayon);
+  background: var(--principal);
+  color: #FFFFFF;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover,
+.btn:hover { background: var(--principal-fonce); border-color: var(--principal-fonce); text-decoration: none; }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--principal);
+}
+.btn-secondary:hover { background: var(--fond); color: var(--principal-fonce); }
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.btn-danger:hover { background: var(--danger-fonce); border-color: var(--danger-fonce); }
+
+button:disabled,
+.btn[aria-disabled="true"] { opacity: 0.6; cursor: wait; }
+
+/* Bouton « Se déconnecter » de l'en-tête : style secondaire */
+header nav button {
+  background: var(--surface);
+  color: var(--principal);
+}
+header nav button:hover { background: var(--fond); }
+
+.inline-form {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: var(--espace-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ---------- 6. Formulaires ---------- */
+.field { margin-bottom: var(--espace-3); }
+
+.field label,
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="password"],
+input[type="search"],
+select,
+textarea {
+  width: 100%;
+  max-width: 28rem;
+  min-height: var(--cible);
+  padding: 10px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+}
+select { width: auto; }
+
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--principal);
+}
+
+.field .muted { margin: 4px 0 0; }
+
+.field-error input,
+.field-error select,
+.field-error textarea,
+input[aria-invalid="true"] {
+  border: 2px solid var(--erreur);
+}
+
+.error {
+  margin: 4px 0 0;
+  color: var(--erreur);
+  font-size: 14px;
+}
+
+/* ---------- 7. Messages flash ---------- */
+.flash {
+  padding: 12px var(--espace-3);
+  margin-bottom: var(--espace-4);
+  border: 1px solid;
+  border-radius: var(--rayon);
+  font-weight: 500;
+}
+.flash-success { background: var(--succes-fond); border-color: var(--succes); color: var(--succes); }
+.flash-error   { background: var(--erreur-fond); border-color: var(--erreur); color: var(--erreur); }
+
+/* ---------- 8. Tableaux ---------- */
+table,
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  overflow: hidden;
+  margin-bottom: var(--espace-4);
+}
+th,
+td {
+  padding: 12px var(--espace-3);
+  text-align: left;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: middle;
+}
+th {
+  background: var(--fond);
+  color: var(--texte-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+th a { color: var(--texte-2); }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #FAFBFA; }
+tr.pending { background: var(--attente); }
+
+/* ---------- 9. Badges, listes, états ---------- */
+.badge {
+  display: inline-block;
+  padding: 2px var(--espace-2);
+  border-radius: 12px;
+  background: var(--attente);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* État « liste vide » : carte centrée avec une action pour en sortir */
+.empty {
+  text-align: center;
+  padding: 56px var(--espace-4);
+}
+.empty p { color: var(--texte-2); }
+
+/* Avertissement (page de confirmation de suppression) */
+.warning {
+  background: var(--attente);
+  border-radius: var(--rayon);
+  padding: var(--espace-3);
+  margin-bottom: var(--espace-3);
+}
+.warning strong { color: var(--accent); }
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+/* ---------- 10. Petits écrans ---------- */
+@media (max-width: 640px) {
+  header { padding: 12px var(--espace-3); }
+  main { padding: var(--espace-4) var(--espace-3); }
+  th, td { padding: 10px var(--espace-2); }
+  table { display: block; overflow-x: auto; }
+}
+
