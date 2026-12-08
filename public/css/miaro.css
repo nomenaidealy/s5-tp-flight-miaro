@@ -321,3 +321,21 @@ tr.pending { background: var(--attente); }
   table { display: block; overflow-x: auto; }
 }
 
+/* L'attribut hidden doit gagner sur le display des boutons */
+[hidden] { display: none !important; }
+
+/* ---------- Accueil ---------- */
+.hero { margin-bottom: 32px; }
+.hero h1 { margin-bottom: 8px; }
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shortcuts .card { margin: 0; }
+.shortcuts h3 { margin: 0 0 4px; font-size: 18px; }
+.shortcuts p { margin: 0; }
+.env { margin-top: 32px; text-align: center; }

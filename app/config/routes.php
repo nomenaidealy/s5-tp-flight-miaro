@@ -13,6 +13,7 @@ use App\Controller\AdminUserController;
 use App\Controller\AuthController;
 use App\Controller\CustomerController;
 use App\Controller\ProductController;
+use App\Controller\OrderController;
 use App\Controller\HomeController;
 use App\Controller\RegisterController;
 use App\Middleware\RoleMiddleware;

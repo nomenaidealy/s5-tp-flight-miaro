@@ -24,7 +24,7 @@ class OrderValidator
         $errors = [];
 
         // Propriétaire
-        $customerRaw = trim((string) ($input['customer_id'] ?? ''));
+        $customerRaw = $this->text($input['customer_id'] ?? null);
         $customerId  = 0;
         if (ctype_digit($customerRaw) && strlen($customerRaw) <= 9) {
             $customerId = (int) $customerRaw;
@@ -34,7 +34,7 @@ class OrderValidator
         }
 
         // Date
-        $date = trim((string) ($input['visit_date'] ?? ''));
+        $date = $this->text($input['visit_date'] ?? null);
         $parsed = \DateTime::createFromFormat('!Y-m-d', $date);
         if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
             $errors['visit_date'] = 'Date invalide.';
@@ -53,8 +53,8 @@ class OrderValidator
                 if (!is_array($row)) {
                     continue;
                 }
-                $productRaw  = trim((string) ($row['product_id'] ?? ''));
-                $quantityRaw = trim((string) ($row['quantity'] ?? ''));
+                $productRaw  = $this->text($row['product_id'] ?? null);
+                $quantityRaw = $this->text($row['quantity'] ?? null);
 
                 // Ligne entièrement vide : ignorée
                 if ($productRaw === '' && $quantityRaw === '') {
@@ -80,7 +80,7 @@ class OrderValidator
                 }
 
                 // Id de ligne existante
-                $idRaw  = trim((string) ($row['id'] ?? ''));
+                $idRaw  = $this->text($row['id'] ?? null);
                 $lineId = null;
                 if ($idRaw !== '') {
                     if (ctype_digit($idRaw) && in_array((int) $idRaw, $allowedLineIds, true)) {
@@ -108,5 +108,10 @@ class OrderValidator
             ],
             'errors' => $errors,
         ];
+    }
+
+    private function text($value): string
+    {
+        return is_scalar($value) ? trim((string) $value) : '';
     }
 }
