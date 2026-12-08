@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Produits et catégories | terminé | 08/12/26 |
 | 2 | Commandes et lignes de commande | Terminé | 08/12/26 |
-| 3 | Tri, recherche et filtres | À faire | … |
+| 3 | Tri, recherche et filtres | Terminé | 08/12/26 |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
@@ -107,11 +107,11 @@ les statuts de la fiche (draft, validated, delivered, cancelled) correspondent d
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-- Le formulaire de filtres est envoyé en GET, donc les choix apparaissent dans l'adresse (/orders?
+- Le formulaire de filtres est envoyé en GET, donc les choix apparaissent dans l'adresse (`/orders?status=done&from=2026-11-01&sort=total&dir=desc`).
 - Le contrôleur lit ces paramètres avec ListParams, qui ne garde que les valeurs autorisées (statut connu, date valide, colonne de tri dans une liste blanche).
 - Le modèle ajoute une condition WHERE … = ? par filtre et passe les valeurs en paramètres préparés. Le tri et la pagination (ORDER BY, LIMIT, OFFSET) sont faits par SQLite sur toutes les lignes.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** Essai avec 2000 propriétaires, 20000 passages, 60232 lignes en 0.3 s. (`composer db:bigseed`)
 
 ---
 
