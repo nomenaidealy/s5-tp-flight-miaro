@@ -18,18 +18,31 @@
 
             <div class="field{{ errors.name is defined ? ' field-error' : '' }}">
                 <label for="name">Nom <span aria-hidden="true">*</span></label>
-                <input type="text" id="name" name="name" value="{{ values.name ?? '' }}" maxlength="100" required
-                       {% if errors.name is defined %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ values.name ?? '' }}"
+                    maxlength="100"
+                    required
+                    {% if errors.name is defined %}aria-invalid="true"
+                    aria-describedby="name-error"{% endif %}
+                >
                 {% if errors.name is defined %}<p class="error" id="name-error">{{ errors.name }}</p>{% endif %}
             </div>
 
             <div class="field{{ errors.category_id is defined ? ' field-error' : '' }}">
                 <label for="category_id">Catégorie <span aria-hidden="true">*</span></label>
-                <select id="category_id" name="category_id" required
-                        {% if errors.category_id is defined %}aria-invalid="true" aria-describedby="category_id-error"{% endif %}>
+                <select
+                    id="category_id"
+                    name="category_id"
+                    required
+                    {% if errors.category_id is defined %}aria-invalid="true"
+                    aria-describedby="category_id-error"{% endif %}
+                >
                     <option value="">Choisir…</option>
                     {% for c in categories %}
-                        <option value="{{ c.id }}" {% if (values.category_id ?? '')|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                        <option value="{{ c.id }}" {% if (values.category_id ?? '') ~ '' == c.id ~ '' %}selected{% endif %}>{{ c.name }}</option>
                     {% endfor %}
                 </select>
                 {% if errors.category_id is defined %}<p class="error" id="category_id-error">{{ errors.category_id }}</p>{% endif %}
@@ -37,8 +50,16 @@
 
             <div class="field{{ errors.unit_price is defined ? ' field-error' : '' }}">
                 <label for="unit_price">Prix (Ar) <span aria-hidden="true">*</span></label>
-                <input type="text" inputmode="numeric" id="unit_price" name="unit_price" value="{{ values.unit_price ?? '' }}" required
-                       {% if errors.unit_price is defined %}aria-invalid="true" aria-describedby="unit_price-error"{% else %}aria-describedby="unit_price-hint"{% endif %}>
+                <input
+                    type="text"
+                    inputmode="numeric"
+                    id="unit_price"
+                    name="unit_price"
+                    value="{{ values.unit_price ?? '' }}"
+                    required
+                    {% if errors.unit_price is defined %}aria-invalid="true"
+                    aria-describedby="unit_price-error"{% else %}aria-describedby="unit_price-hint"{% endif %}
+                >
                 {% if errors.unit_price is defined %}
                     <p class="error" id="unit_price-error">{{ errors.unit_price }}</p>
                 {% else %}

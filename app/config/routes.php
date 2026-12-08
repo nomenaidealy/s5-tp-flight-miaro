@@ -12,6 +12,7 @@
 use App\Controller\AdminUserController;
 use App\Controller\AuthController;
 use App\Controller\CustomerController;
+use App\Controller\ProductController;
 use App\Controller\HomeController;
 use App\Controller\RegisterController;
 use App\Middleware\RoleMiddleware;
@@ -57,4 +58,15 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
         $router->get('', [AdminUserController::class, 'index']);
         $router->post('/@id:[0-9]+', [AdminUserController::class, 'update']);
     }, [$admin]);
+
+    // Catalogue : lecture pour user et manager, écriture pour manager seulement
+    $router->group('/products', function (Router $router) use ($manager) {
+        $router->get('', [ProductController::class, 'index']);
+        $router->get('/@id:[0-9]+', [ProductController::class, 'show']);
+
+        $router->get('/new', [ProductController::class, 'create'])->addMiddleware($manager);
+        $router->post('', [ProductController::class, 'store'])->addMiddleware($manager);
+        $router->get('/@id:[0-9]+/edit', [ProductController::class, 'edit'])->addMiddleware($manager);
+        $router->post('/@id:[0-9]+/edit', [ProductController::class, 'update'])->addMiddleware($manager);
+    }, [$staff]);
 }, [SecurityHeadersMiddleware::class]);
