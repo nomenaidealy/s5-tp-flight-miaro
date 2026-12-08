@@ -117,15 +117,22 @@ les statuts de la fiche (draft, validated, delivered, cancelled) correspondent d
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription | nom requis ; e-mail valide et unique ; mot de passe ≥ 8 ; confirmation identique | « Le nom est obligatoire. », « Un compte existe déjà avec cette adresse. »… |
+| Connexion | e-mail et mot de passe requis ; compte actif | « Adresse e-mail ou mot de passe incorrect. » |
+| Propriétaire | nom requis ; téléphone malgache (0 ou +261) ; e-mail valide | « Numéro invalide (ex. 034 11 223 34…) » |
+| Produit | nom 2 à 100 caractères ; catégorie existante ; prix entier ≥ 0 | « Choisissez une catégorie. », « Le prix doit être un nombre entier… » |
+| Passage | propriétaire existant ; date non future ; 1 à 30 actes ; quantité 1 à 999 | « Ajoutez au moins un acte. », « Quantité entre 1 et 999. » |
+| Comptes (admin) | rôle connu ; compte actif = rôle requis | « Rôle inconnu. », « Un compte actif doit avoir un rôle. » |
+
+Double envoi : jeton à usage unique (`FormToken`) + bouton désactivé pendant l'envoi.
 
 ---
 
