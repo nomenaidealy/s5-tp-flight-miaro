@@ -65,7 +65,7 @@ class AdminUserController
             return;
         }
 
-        $role   = (string) ($data['role'] ?? '');
+        $role   = is_string($data['role'] ?? null) ? $data['role'] : '' ;
         $active = isset($data['is_active']);
 
         if ($role !== '' && !array_key_exists($role, self::ROLES)) {
