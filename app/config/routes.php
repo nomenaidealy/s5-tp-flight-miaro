@@ -70,6 +70,8 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
         $router->post('', [ProductController::class, 'store'])->addMiddleware($manager);
         $router->get('/@id:[0-9]+/edit', [ProductController::class, 'edit'])->addMiddleware($manager);
         $router->post('/@id:[0-9]+/edit', [ProductController::class, 'update'])->addMiddleware($manager);
+        $router->get('/@id:[0-9]+/delete', [ProductController::class, 'confirmDelete'])->addMiddleware($manager);
+        $router->post('/@id:[0-9]+/delete', [ProductController::class, 'destroy'])->addMiddleware($manager);
     }, [$staff]);
 
     // Passages : user et manager ; « ses propres passages » est vérifié dans le contrôleur

@@ -28,7 +28,7 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** Tri
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** Tri (corrigé en étape 3)
 
 ---
 
@@ -138,9 +138,9 @@ Double envoi : jeton à usage unique (`FormToken`) + bouton désactivé pendant 
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
@@ -185,12 +185,12 @@ Double envoi : jeton à usage unique (`FormToken`) + bouton désactivé pendant 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
@@ -199,7 +199,7 @@ Double envoi : jeton à usage unique (`FormToken`) + bouton désactivé pendant 
 ## Étape 9 : Design finalisé
 
 - [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
 - [ ] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
@@ -239,15 +239,19 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Claude | Modèle et validation des produits | Tests PHPUnit, essais dans le navigateur | On a refusé de mettre la colonne `stock` au modèle (service non stockable) et retiré les produits "stockables" de notre catalogue |
+| 2 | Claude | Modèle et formulaire pour les visites | Tests PHPUnit, essais des droits avec des requêtes forgées | Ajout de script JS pour ajouter dynamiquement les lignes |
+| 3 | Claude | Tri ,filtres et pagination sur les listes + script de données volumineuses | Essais d'injection dans l'adresse, mesure des temps | Classe commune `Paginator` proposée et retenue pour éviter les codes répétitifs ; nombre par page ajouté |
+| 4 | Claude | Jeton à usage unique, validation dans le navigateur | Double envoi sans JavaScript, champs modifiés avec F12 | `autocomplete="off"` ajouté sur les formulaires de création pour éviter des données en doublon mais avec des jetons différents provoqué par le bouton « retour » du navigateur |
+| 5 | Claude | Corbeille de l'administrateur, règle de blocage | Purges refusées et autorisées testées | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Le formulaire produit proposé utilisait un filtre Twig `|string` qui n'existe pas : la page a renvoyé une erreur 500. Nous l'avons repéré dans le navigateur grâce au message d'erreur Tracy et corrigé avec la concaténation `~ ''`
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Le jeton CSRF ne protège pas du double envoi : il prouve seulement que la requête vient de notre site, et il reste le même pendant toute la session. Contre le double envoi, on a implémenté un jeton différent à chaque formulaire, utilisable une seule fois
 
 ---
 
@@ -257,7 +261,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 08/12/26 | … | Étapes 1 et 2 : catalogue, passages et lignes | Étapes 3 à 10 | Choix du stock ; erreurs 500 sur les refus 403 |
+| 08/12/26 | … | Étapes 3 et 4 : tri, filtres, pagination, formulaires | Étapes 5 à 10 | Conflit de fusion poussé par erreur |
+| 08/12/26 | … | Étape 5 : suppressions et corbeille | Étapes 6 à 10 | … |
 
 ---
 
