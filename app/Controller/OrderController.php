@@ -9,6 +9,7 @@ use App\Model\OrderModel;
 use App\Utils\Auth;
 use App\Utils\Csrf;
 use App\Utils\Flash;
+use App\Utils\FormToken;
 use App\Utils\ListParams;
 use App\Validation\OrderValidator;
 use flight\Engine;
@@ -23,6 +24,7 @@ class OrderController
     private Auth $auth;
     private Csrf $csrf;
     private Flash $flash;
+    private FormToken $formToken;
     private OrderValidator $validator;
 
 
@@ -33,6 +35,7 @@ class OrderController
         Auth $auth,
         Csrf $csrf,
         Flash $flash,
+        FormToken $formToken,
         OrderValidator $validator
     ) {
         $this->app       = $app;
@@ -41,6 +44,7 @@ class OrderController
         $this->auth      = $auth;
         $this->csrf      = $csrf;
         $this->flash     = $flash;
+        $this->formToken = $formToken;
         $this->validator = $validator;
     }
 
@@ -68,7 +72,8 @@ class OrderController
             'query'   => array_filter($filters + [
                 'sort' => $sort['sort'],
                 'dir' => $sort['dir'],
-                'per_page' => $perPage === 20 ? '' : $perPage], static fn($v): bool => $v !== ''),
+                'per_page' => $perPage === 20 ? '' : $perPage
+            ], static fn($v): bool => $v !== ''),
         ]);
     }
 
@@ -179,6 +184,12 @@ class OrderController
     public function store(): void
     {
         if (!$this->hasValidCsrf()) {
+            return;
+        }
+
+        if (!$this->formToken->consume($this->app->request()->data['form_token'] ?? null)) {
+            $this->flash->add('error', 'Ce formulaire a déjà été envoyé.');
+            $this->app->redirect('/orders');
             return;
         }
 

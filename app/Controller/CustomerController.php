@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\CustomerModel;
 use App\Utils\Csrf;
 use App\Utils\Flash;
+use App\Utils\FormToken;
 use App\Validation\CustomerValidator;
 use flight\Engine;
 
@@ -18,14 +19,16 @@ class CustomerController
     private CustomerModel $customers;
     private Csrf $csrf;
     private Flash $flash;
+    private FormToken $formToken;
     private CustomerValidator $validator;
 
-    public function __construct(Engine $app, CustomerModel $customers, Csrf $csrf, Flash $flash, CustomerValidator $validator)
+    public function __construct(Engine $app, CustomerModel $customers, Csrf $csrf, Flash $flash, FormToken $formToken, CustomerValidator $validator)
     {
         $this->app       = $app;
         $this->customers = $customers;
         $this->csrf      = $csrf;
         $this->flash     = $flash;
+        $this->formToken = $formToken;
         $this->validator = $validator;
     }
 
@@ -107,6 +110,12 @@ class CustomerController
     public function store(): void
     {
         if (!$this->hasValidCsrf()) {
+            return;
+        }
+
+        if (!$this->formToken->consume($this->app->request()->data['form_token'] ?? null)) {
+            $this->flash->add('error', 'Ce formulaire a déjà été envoyé.');
+            $this->app->redirect('/customers');
             return;
         }
 
