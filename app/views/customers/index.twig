@@ -1,0 +1,65 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Propriétaires{% endblock %}
+
+{% block body %}
+{% set nextDir = (dir == 'asc') ? 'desc' : 'asc' %}
+
+<div class="card">
+    <h1>Propriétaires</h1>
+
+    <form method="get" action="{{ base_url }}customers">
+        <input type="search" name="q" value="{{ q }}" placeholder="Nom, prénom ou téléphone">
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="dir" value="{{ dir }}">
+        <button type="submit">Rechercher</button>
+    </form>
+
+    <p><a href="{{ base_url }}customers/new">Nouveau propriétaire</a></p>
+
+    {% if result.items is empty %}
+        <p>Aucun propriétaire ne correspond à votre recherche.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <a href="{{ base_url }}customers?{{ {q: q, sort: 'last_name', dir: (sort == 'last_name' ? nextDir : 'asc')}|url_encode }}">
+                            Nom{% if sort == 'last_name' %} {{ dir == 'asc' ? '▲' : '▼' }}{% endif %}
+                        </a>
+                    </th>
+                    <th>Prénom</th>
+                    <th>Téléphone</th>
+                    <th>
+                        <a href="{{ base_url }}customers?{{ {q: q, sort: 'created_at', dir: (sort == 'created_at' ? nextDir : 'asc')}|url_encode }}">
+                            Ajouté le{% if sort == 'created_at' %} {{ dir == 'asc' ? '▲' : '▼' }}{% endif %}
+                        </a>
+                    </th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in result.items %}
+                <tr>
+                    <td>{{ c.last_name }}</td>
+                    <td>{{ c.first_name }}</td>
+                    <td>{{ c.phone }}</td>
+                    <td>{{ c.created_at|date('d/m/Y') }}</td>
+                    <td><a href="{{ base_url }}customers/{{ c.id }}">Voir</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p class="muted">
+            {% if result.page > 1 %}
+                <a href="{{ base_url }}customers?{{ {q: q, sort: sort, dir: dir, page: result.page - 1}|url_encode }}">Précédent</a>
+            {% endif %}
+            page {{ result.page }} sur {{ result.pages }}
+            {% if result.page < result.pages %}
+                <a href="{{ base_url }}customers?{{ {q: q, sort: sort, dir: dir, page: result.page + 1}|url_encode }}">Suivant</a>
+            {% endif %}
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

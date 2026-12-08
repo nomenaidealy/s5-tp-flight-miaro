@@ -1,0 +1,11 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Page introuvable{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Page introuvable</h1>
+    <p>La page que vous cherchez n'existe pas ou n'est plus disponible.</p>
+    <p><a href="{{ base_url }}">Retour à l'accueil</a></p>
+</div>
+{% endblock %}
