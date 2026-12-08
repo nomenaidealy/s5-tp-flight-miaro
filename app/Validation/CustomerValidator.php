@@ -33,7 +33,7 @@ class CustomerValidator
         if ($data['phone'] === null) {
             $errors['phone'] = 'Le téléphone est obligatoire.';
         } elseif (preg_match(self::PHONE_PATTERN, $data['phone']) !== 1) {
-            $errors['phone'] = 'Numéro invalide (ex. 034 11 223 34 ou + 261 34 11 223 34).';
+            $errors['phone'] = 'Numéro invalide (ex. 034 11 223 34 ou +261 34 11 223 34).';
         } else {
             $data['phone'] = '0' . substr($data['phone'], -9);
         }

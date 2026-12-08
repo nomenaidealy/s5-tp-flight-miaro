@@ -106,7 +106,7 @@ class CustomerController
 
     public function store(): void
     {
-        if ($this->hasValidCsrf()) {
+        if (!$this->hasValidCsrf()) {
             return;
         }
 
