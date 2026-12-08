@@ -19,8 +19,7 @@ INSERT INTO categories (id, name) VALUES
     (1, 'Consultations'),
     (2, 'Vaccins'),
     (3, 'Chirurgie'),
-    (4, 'Médicaments'),
-    (5, 'Alimentation');
+    (4, 'Médicaments');
 
 -- « Visite à domicile » est inactif : il n'apparaît plus dans les tarifs ni dans les formulaires.
 INSERT INTO products (id, category_id, name, unit_price, is_active) VALUES
@@ -36,9 +35,7 @@ INSERT INTO products (id, category_id, name, unit_price, is_active) VALUES
     (10, 3, 'Suture de plaie', 45000, 1),
     (11, 4, 'Vermifuge (comprimé)', 5000, 1),
     (12, 4, 'Antibiotique injectable', 15000, 1),
-    (13, 4, 'Pipette antipuces', 12000, 1),
-    (14, 5, 'Croquettes chien 3 kg', 45000, 1),
-    (15, 5, 'Croquettes chat 2 kg', 38000, 1);
+    (13, 4, 'Pipette antipuces', 12000, 1);
 
 -- ---------------------------------------------------------------------
 -- Propriétaires : 25, dont le dernier supprimé logiquement
@@ -218,7 +215,6 @@ INSERT INTO order_lines (order_id, consultation_id, product_id, quantity, unit_p
     (3, 3, 12, 1, 15000),
     (4, 4, 1, 1, 20000),
     (4, 4, 8, 1, 80000),
-    (4, NULL, 15, 1, 38000),
     (5, 5, 7, 12, 2000),
     (6, 6, 2, 1, 40000),
     (6, 6, 10, 1, 45000),
@@ -228,7 +224,6 @@ INSERT INTO order_lines (order_id, consultation_id, product_id, quantity, unit_p
     (9, 9, 1, 1, 20000),
     (9, 10, 5, 1, 35000),
     (9, 10, 11, 1, 5000),
-    (9, NULL, 14, 1, 45000),
     (10, 11, 1, 1, 20000),
     (10, 11, 12, 1, 15000),
     (11, 12, 1, 1, 20000),
@@ -241,7 +236,6 @@ INSERT INTO order_lines (order_id, consultation_id, product_id, quantity, unit_p
     (15, 16, 1, 1, 20000),
     (15, 16, 12, 1, 15000),
     (16, 17, 1, 1, 20000),
-    (16, NULL, 14, 2, 45000),
     (17, 18, 4, 1, 25000),
     (18, 19, 1, 1, 20000),
     (19, 21, 1, 1, 20000),

@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ x ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ x ] Les rôles et la protection des routes fonctionnent
-- [ x ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ x] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** Tri
 
 ---
 
@@ -53,7 +53,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ x] | 07/12/26 | les deux |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 07/12/26 | les deux |
 | Liste des produits avec leur catégorie | [ ] | … | … |
 | Détail d'un produit | [ ] | … | … |
 | Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
