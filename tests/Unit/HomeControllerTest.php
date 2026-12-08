@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use App\Utils\Config;
 use App\Controller\HomeController;
+use flight\database\SimplePdo;
 use flight\Engine;
 use PHPUnit\Framework\TestCase;
 
@@ -13,6 +14,11 @@ class HomeControllerTest extends TestCase
 {
     public function testIndexRendersWelcomeViaEngine(): void
     {
+        // Base SQLite en mémoire avec 2 propriétaires actifs et 1 supprimé
+        $db = new SimplePdo('sqlite::memory:');
+        $db->exec('CREATE TABLE customers (id INTEGER PRIMARY KEY, deleted_at TEXT NULL)');
+        $db->exec("INSERT INTO customers (deleted_at) VALUES (NULL), (NULL), ('2026-12-01 10:00:00')");
+
         // render() is a mapped Engine method (via __call), not a real method
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
@@ -26,7 +32,8 @@ class HomeControllerTest extends TestCase
                 $this->callback(static function (array $data): bool {
                     return isset($data['message'], $data['env'], $data['debug'])
                         && $data['env'] === 'testing'
-                        && $data['debug'] === true;
+                        && $data['debug'] === true
+                        && $data['customerCount'] === 2;
                 })
             );
 
@@ -37,7 +44,7 @@ class HomeControllerTest extends TestCase
             ],
         ]);
 
-        $controller = new HomeController($app, $config);
+        $controller = new HomeController($app, $config, $db);
         $controller->index();
     }
 }

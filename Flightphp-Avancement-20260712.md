@@ -30,7 +30,7 @@
 | 5 | Modèle de données et base SQLite | Terminé | 07/12/26 |
 | 6 | Première entité de bout en bout (clients) | Terminé | 08/12/26 |
 | 7 | Authentification et rôles | Terminé | 08/12/26 |
-| 8 | Maquettes et retours visuels | À faire | … |
+| 8 | Maquettes et retours visuels | Terminé | 08/12/26 |
 | 9 | Jalon de fin de séance | À faire | … |
 
 ---
@@ -216,10 +216,10 @@
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
 
@@ -227,10 +227,10 @@
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -245,6 +245,7 @@ Une ligne par séance de travail.
 | 07/12/26 | 1h30 | Etape 1 à 3 | … | … |
 | 07/12/26 | 2h | Etape 4 et 5 | … | … |
 | 08/12/26 | 2h | Etape 6 et 7 | … | … |
+| 08/12/26 | 1h30 | Etape 8 et 9 | … | … |
 
 
 ---
@@ -253,17 +254,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+ Membre 1 | Étapes 4 et 5 : base SQLite (`DatabaseSetup`, `schema.sql`, `seed.sql`, `reset.php`, `SchemaTest`). Étape 6 : `Csrf`, `Flash`, `CustomerValidator` et ses tests, `CustomerController` (création et modification), groupes de routes `/customers`. Étape 7 : `UserModel`, `Auth`, `AuthController`, tests de connexion. Étape 8 : charte graphique, maquettes Figma, `miaro.css`, `miaro.js` (retour après envoi), états vides. |
+| Membre 2 | Étape 6 : `CustomerModel` (liste paginée, recherche, tri, suppression douce), fiche propriétaire, retrait des données de démo. Étape 7 : comptes administrateur (`AdminUserController`), middleware de rôles, tests de sécurité. Étape 8 : pistes de design D1 à D8, corrections d'interface (pagination, pages d'erreur). |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Base SQLite par script et tests automatisés, application sécurisée (jeton csrf, prepared statement, mots de passe hachés, contrôle role)
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** CSP qui bloque attributs dans les pages
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Redirection vers GET après le traitement d'un POST pour éviter les doubles envois, Middleware qui filtre l'accès avant le contrôleur
 
 **Points à reprendre avec l'enseignant :** …
