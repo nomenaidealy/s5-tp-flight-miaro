@@ -29,7 +29,7 @@
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/26 |
 | 5 | Modèle de données et base SQLite | Terminé | 07/12/26 |
 | 6 | Première entité de bout en bout (clients) | Terminé | 08/12/26 |
-| 7 | Authentification et rôles | À faire | … |
+| 7 | Authentification et rôles | À faire | 08/12/26 |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -166,13 +166,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [x] | 08/12/26 | ETU 2 |
-| Pagination | [x] | 08/12/26 | ETU 2 |
-| Détail | [x] | 08/12/26 | ETU 2 |
-| Page 404 pour un identifiant inexistant | [x] | 08/12/26 | ETU 2 |
-| Formulaire de création avec validation côté serveur | [x] | 08/12/26 | ETU 1 |
-| Modification | [x] | 08/12/26 | ETU 1 |
-| Suppression avec confirmation | [x] | 08/12/26 | Les deux (ETU 2 : suppression ; ETU 1 : jeton CSRF et messages) |
+| Liste | [x] | 08/12/26 | 4074 |
+| Pagination | [x] | 08/12/26 | 4074 |
+| Détail | [x] | 08/12/26 | 4074 |
+| Page 404 pour un identifiant inexistant | [x] | 08/12/26 | 4074 |
+| Formulaire de création avec validation côté serveur | [x] | 08/12/26 | 3973 |
+| Modification | [x] | 08/12/26 | 3973 |
+| Suppression avec confirmation | [x] | 08/12/26 | 4074 : suppression ; 3973 : jeton CSRF et messages |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -188,15 +188,24 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 08/12/26 | 4074 |
+| Connexion avec mot de passe haché | [x] | 08/12/26 | 3973 |
+| Déconnexion | [x] | 08/12/26 | 3973 |
+| Protection des pages selon le rôle | [x] | 08/12/26 | 4074 |
+| Contrôle des droits sur chaque route | [x] | 08/12/26 | 4074 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+- Mauvais mot de passe et adresse inconnue → même message, statut 401 (pas d'indice sur les comptes existants).
+- `/login?next=//google.com` → reste sur Miaro (pas de redirection vers un autre site).
+- Formulaire envoyé sans jeton CSRF ou avec un faux jeton → 400.
+- Identifiant supprimé ou inexistant dans l'adresse (`/customers/25`, `/customers/9999`) → 404.
+- Injection SQL dans le tri (`?sort=…;DROP TABLE`) ou la recherche (`?q=' OR 1=1 --`) → aucun effet, la table est intacte.
+- Nom contenant `<script>` → affiché comme du texte, pas exécuté (échappement Twig).
+- Visiteur qui tape `/customers` → redirigé vers la connexion.
+- Secrétaire qui tape `/customers/3/delete` (GET ou POST) → 403, rien n'est supprimé.
+- Administrateur qui ouvre `/customers` → 403.
+- Compte désactivé pendant qu'il est connecté → déconnecté à la requête suivante.
 
 ---
 
