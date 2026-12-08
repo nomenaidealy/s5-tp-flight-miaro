@@ -142,4 +142,25 @@ class CustomerModel
             $data['address']    ?? null,
         ];
     }
+
+
+    public function orphanAnimals(int $customerId): array
+    {
+        return $this->db->fetchAll(
+            'SELECT a.*
+            FROM animal_owners ao
+            JOIN animals a ON a.id = ao.animal_id
+            WHERE ao.customer_id = ?
+            AND ao.until IS NULL
+            AND a.deleted_at IS NULL
+            AND NOT EXISTS (
+                SELECT 1 FROM animal_owners o2
+                WHERE o2.animal_id = a.id
+                    AND o2.customer_id <> ?
+                    AND o2.until IS NULL
+            )
+            ORDER BY a.name',
+            [$customerId, $customerId]
+        );
+    }
 }

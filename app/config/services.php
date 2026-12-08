@@ -93,6 +93,10 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
     $app->response()->write($twig->render($template, $data));
 });
 
+$app->map('notFound', function () use ($app, $twig) {
+    $app->response()->clearBody()->status(404)->write($twig->render('errors/404.twig'))->send();
+});
+
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
