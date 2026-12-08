@@ -125,6 +125,11 @@
                 color: #fff;
                 cursor: pointer;
             }
+            .inline-form { display: inline-flex; gap: 0.5rem; align-items: center; margin: 0; }
+            .table { width: 100%; border-collapse: collapse; }
+            .table th, .table td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
+            tr.pending { background: #2b2a12; }
+            .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
             button:disabled {
                 opacity: 0.6;
                 cursor: wait;
@@ -136,8 +141,24 @@
         <header>
             <div class="brand">FlightPHP</div>
             <nav>
-                <a href="{{ base_url }}">Home</a>
-                <a href="{{ base_url }}customers">Propriétaires</a>
+                <a href="{{ base_url }}">Accueil</a>
+                {% set me = current_user() %}
+                {% if me is null %}
+                    <a href="{{ base_url }}login">Se connecter</a>
+                    <a href="{{ base_url }}register">Créer un compte</a>
+                {% else %}
+                    {% if me.role in ['user', 'manager'] %}
+                        <a href="{{ base_url }}customers">Propriétaires</a>
+                    {% endif %}
+                    {% if me.role == 'admin' %}
+                        <a href="{{ base_url }}admin/users">Comptes</a>
+                    {% endif %}
+                    <span class="muted">{{ me.name }} ({{ {user: 'Utilisateur', manager: 'Gestionnaire', admin: 'Administrateur'}[me.role] }})</span>
+                    <form method="post" action="{{ base_url }}logout" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit">Se déconnecter</button>
+                    </form>
+                {% endif %}
             </nav>
         </header>
         <main>

@@ -12,9 +12,14 @@ use App\Controller\HomeController;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 use App\Controller\CustomerController;
+use App\Controller\AuthController;
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
+
+    $router->get('/login', [AuthController::class, 'showLogin']);
+    $router->post('/login', [AuthController::class, 'login']);
+    $router->post('/logout', [AuthController::class, 'logout']);
 
     // Propriétaires : toutes les adresses commencent par /customers
     $router->group('/customers', function (Router $router) {

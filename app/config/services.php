@@ -14,6 +14,7 @@
  * the raw array and no $app. Skip full wiring in that CLI context.
  */
 
+use App\Utils\Auth;
 use App\Utils\Config;
 use App\Utils\Csrf;
 use App\Utils\DatabaseFactory;
@@ -150,9 +151,14 @@ $container = $container->addRule('*', [
 $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
+$container = $container->addRule(Auth::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }
+
+$twig->addFunction(new TwigFunction('current_user', function () use ($app){
+    return $app->make(Auth::class)->user();
+}));
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
     return $container->create($class, $params);
