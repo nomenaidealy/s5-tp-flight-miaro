@@ -52,6 +52,11 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
             ->addMiddleware($manager);
     }, [$staff]);
 
+    $router->group('/orders', function (Router $router) {
+        $router->get('', [OrderController::class, 'index']);
+        $router->get('/@id:[0-9]+', [OrderController::class, 'show']);
+    }, [$staff]);
+
     // Administration des comptes : administrateur seulement
     $router->group('/admin/users', function (Router $router) {
         $router->get('', [AdminUserController::class, 'index']);

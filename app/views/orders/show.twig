@@ -1,0 +1,44 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Passage n° {{ order.id }}{% endblock %}
+
+{% block body %}
+{% set labels = {open: 'Brouillon', done: 'À régler', paid: 'Payé', cancelled: 'Annulé'} %}
+<div class="card">
+    <h1>Passage n° {{ order.id }}</h1>
+    <p>Propriétaire : {{ order.customer_name }}</p>
+    <p>Date : {{ order.visit_date|date('d/m/Y') }}</p>
+    <p>Créé par : {{ order.created_by_name }}</p>
+    <p>Statut : <span class="badge">{{ labels[order.status] ?? order.status }}</span></p>
+
+    <h2>Actes</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Acte</th>
+                <th>Quantité</th>
+                <th>Prix unitaire</th>
+                <th>Sous-total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in lines %}
+            <tr>
+                <td>{{ l.product_name }}</td>
+                <td>{{ l.quantity }}</td>
+                <td>{{ l.unit_price|number_format(0, ',', ' ') }} Ar</td>
+                <td>{{ l.line_total|number_format(0, ',', ' ') }} Ar</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p><strong>Total : {{ order.total|number_format(0, ',', ' ') }} Ar</strong></p>
+
+    <p>
+        {% if canEdit and order.status == 'open' %}
+            <a class="btn" href="{{ base_url }}orders/{{ order.id }}/edit">Modifier</a>
+        {% endif %}
+        <a href="{{ base_url }}orders">Retour aux passages</a>
+    </p>
+</div>
+{% endblock %}
