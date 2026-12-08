@@ -54,11 +54,6 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
             ->addMiddleware($manager);
     }, [$staff]);
 
-    $router->group('/orders', function (Router $router) {
-        $router->get('', [OrderController::class, 'index']);
-        $router->get('/@id:[0-9]+', [OrderController::class, 'show']);
-    }, [$staff]);
-
     // Administration des comptes : administrateur seulement
     $router->group('/admin/users', function (Router $router) {
         $router->get('', [AdminUserController::class, 'index']);
@@ -74,5 +69,17 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
         $router->post('', [ProductController::class, 'store'])->addMiddleware($manager);
         $router->get('/@id:[0-9]+/edit', [ProductController::class, 'edit'])->addMiddleware($manager);
         $router->post('/@id:[0-9]+/edit', [ProductController::class, 'update'])->addMiddleware($manager);
+    }, [$staff]);
+
+    // Passages : user et manager ; « ses propres passages » est vérifié dans le contrôleur
+    $router->group('/orders', function (Router $router) use ($manager) {
+        $router->get('', [OrderController::class, 'index']);
+        $router->get('/new', [OrderController::class, 'create']);
+        $router->post('', [OrderController::class, 'store']);
+        $router->get('/@id:[0-9]+', [OrderController::class, 'show']);
+        $router->get('/@id:[0-9]+/edit', [OrderController::class, 'edit']);
+        $router->post('/@id:[0-9]+/edit', [OrderController::class, 'update']);
+        $router->post('/@id:[0-9]+/status', [OrderController::class, 'changeStatus']);
+        $router->get('/@id:[0-9]+/cancel', [OrderController::class, 'confirmCancel'])->addMiddleware($manager);
     }, [$staff]);
 }, [SecurityHeadersMiddleware::class]);
