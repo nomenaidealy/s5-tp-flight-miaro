@@ -43,10 +43,11 @@ class ProductController
         $query = $this->app->request()->query->getData();
 
         $sort = ListParams::sort($query, ProductModel::SORTS, 'name', 'asc');
-        $page = ListParams::page($query);
+        $page    = ListParams::page($query);
+        $perPage = ListParams::perPage($query);
 
         $categories  = $this->products->categories();
-        $categoryIds = array_map(static fn ($c) => (string) $c['id'], $categories);
+        $categoryIds = array_map(static fn($c) => (string) $c['id'], $categories);
 
         $filters = [
             'q'        => ListParams::text($query, 'q'),
@@ -59,17 +60,22 @@ class ProductController
             'q'        => $filters['q'],
             'category' => $filters['category'] > 0 ? $filters['category'] : '',
             'state'    => $filters['state'],
-        ], static fn ($v) => $v !== '');
+        ], static fn($v) => $v !== '');
 
         $query = $active + ['sort' => $sort['sort'], 'dir' => $sort['dir']];
 
+        if ($perPage !== 20) {
+            $query['per_page'] = $perPage;
+        }
+
         $this->app->render('products/index', [
-            'result'     => $this->products->search($filters, $sort['orderBy'], $page),
+            'result'     => $this->products->search($filters, $sort['orderBy'], $page, $perPage),
             'filters'    => $filters,
             'categories' => $categories,
             'sort'       => $sort['sort'],
             'dir'        => $sort['dir'],
             'query'      => $query,
+            'perPage'    => $perPage,
             'hasFilter'  => $active !== [],
         ]);
     }

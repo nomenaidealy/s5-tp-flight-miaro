@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Model;
 
 use flight\database\SimplePdo;
+use App\Utils\Paginator;
+use App\Utils\ListParams;
 
 class ProductModel
 {
+    public const SORTS = ['name' => 'p.name', 'category' => 'c.name', 'price' => 'p.unit_price'];
+
     private SimplePdo $db;
 
     public function __construct(SimplePdo $db)
@@ -113,5 +117,4 @@ class ProductModel
             $perPage
         );
     }
-
 }
