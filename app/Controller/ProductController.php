@@ -9,6 +9,7 @@ use App\Utils\Csrf;
 use App\Utils\Flash;
 use App\Validation\ProductValidator;
 use flight\Engine;
+use App\Utils\ListParams;
 
 class ProductController
 {
@@ -39,8 +40,43 @@ class ProductController
 
     public function index(): void
     {
+        $query = $this->app->request()->query->getData();
+
+        $sort = ListParams::sort($query, ProductModel::SORTS, 'name', 'asc');
+        $page    = ListParams::page($query);
+        $perPage = ListParams::perPage($query);
+
+        $categories  = $this->products->categories();
+        $categoryIds = array_map(static fn($c) => (string) $c['id'], $categories);
+
+        $filters = [
+            'q'        => ListParams::text($query, 'q'),
+            'category' => (int) ListParams::oneOf($query, 'category', $categoryIds),
+            'state'    => ListParams::oneOf($query, 'state', ['active', 'inactive']),
+        ];
+
+        // Paramètres actifs non vides, pour reconstruire les liens
+        $active = array_filter([
+            'q'        => $filters['q'],
+            'category' => $filters['category'] > 0 ? $filters['category'] : '',
+            'state'    => $filters['state'],
+        ], static fn($v) => $v !== '');
+
+        $query = $active + ['sort' => $sort['sort'], 'dir' => $sort['dir']];
+
+        if ($perPage !== 20) {
+            $query['per_page'] = $perPage;
+        }
+
         $this->app->render('products/index', [
-            'products' => $this->products->all(),
+            'result'     => $this->products->search($filters, $sort['orderBy'], $page, $perPage),
+            'filters'    => $filters,
+            'categories' => $categories,
+            'sort'       => $sort['sort'],
+            'dir'        => $sort['dir'],
+            'query'      => $query,
+            'perPage'    => $perPage,
+            'hasFilter'  => $active !== [],
         ]);
     }
 

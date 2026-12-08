@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Model;
 
 use flight\database\SimplePdo;
+use App\Utils\Paginator;
+use App\Utils\ListParams;
 
 class ProductModel
 {
+    public const SORTS = ['name' => 'p.name', 'category' => 'c.name', 'price' => 'p.unit_price'];
+
     private SimplePdo $db;
 
     public function __construct(SimplePdo $db)
@@ -81,6 +85,36 @@ class ProductModel
                 $data['is_active'] ?? 1,
                 $id,
             ]
+        );
+    }
+
+    public function search(array $filters, string $orderBy, int $page, int $perPage = 20): array
+    {
+        $where  = ['p.deleted_at IS NULL'];
+        $params = [];
+
+        if ($filters['q'] !== '') {
+            $where[]  = "p.name LIKE ? ESCAPE '\\'";
+            $params[] = ListParams::like($filters['q']);
+        }
+        if ($filters['category'] > 0) {
+            $where[]  = 'p.category_id = ?';
+            $params[] = $filters['category'];
+        }
+        if ($filters['state'] !== '') {
+            $where[]  = 'p.is_active = ?';
+            $params[] = $filters['state'] === 'active' ? 1 : 0;
+        }
+
+        return Paginator::paginate(
+            $this->db,
+            'p.*, c.name AS category_name',
+            'FROM products p JOIN categories c ON c.id = p.category_id',
+            $where,
+            $params,
+            $orderBy . ', p.id',
+            $page,
+            $perPage
         );
     }
 }

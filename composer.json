@@ -60,6 +60,7 @@
         "test": "phpunit",
         "analyse": "phpstan analyse --memory-limit=512M",
         "db:reset": "@php database/reset.php",
+        "db:bigseed": "@php database/bigseed.php",
         "phpstan": "@analyse",
         "check": [
             "@test",
