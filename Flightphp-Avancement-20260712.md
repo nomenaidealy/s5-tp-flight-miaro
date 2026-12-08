@@ -122,12 +122,12 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -154,7 +154,9 @@
 - Un animal n'est examiné qu'une seule fois par facture (`UNIQUE (order_id, animal_id)`).
 - E-mail utilisateur et nom de catégorie uniques.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :**
+- SQLite ne vérifie pas les clés étrangères par défaut... Il faut faire `PRAGMA foreign_keys=ON;` avant chaque requête
+- SQLite n'a pas de type de données DATE, du coup on utilise TEXT mais il faut respecter le format `AAAA-MM-JJ`
 
 ---
 
