@@ -29,6 +29,15 @@
         </div>
 
         <div class="field">
+            <label for="state">État</label>
+            <select id="state" name="state">
+                <option value="">Tous</option>
+                <option value="active" {{ filters.state == 'active' ? 'selected' : '' }}>Actifs</option>
+                <option value="inactive" {{ filters.state == 'inactive' ? 'selected' : '' }}>Inactifs</option>
+            </select>
+        </div>
+
+        <div class="field">
             <label for="per_page">Par page</label>
             <select id="per_page" name="per_page">
                 {% for n in [10, 20, 50, 100] %}
