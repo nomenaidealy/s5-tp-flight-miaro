@@ -46,8 +46,15 @@ class SchemaTest extends TestCase
             ->fetchAll(PDO::FETCH_COLUMN);
 
         $this->assertSame([
-            'animal_owners', 'animals', 'categories', 'consultations', 'customers',
-            'order_lines', 'orders', 'products', 'users',
+            'animal_owners',
+            'animals',
+            'categories',
+            'consultations',
+            'customers',
+            'order_lines',
+            'orders',
+            'products',
+            'users',
         ], $tables);
     }
 
@@ -118,5 +125,11 @@ class SchemaTest extends TestCase
         $this->expectException(PDOException::class);
         $this->pdo->exec("INSERT INTO users (name, email, password_hash, is_active)
                           VALUES ('Y', 'y@miaro.mg', 'hash', 1)");
+    }
+
+    public function testProductPriceCannotBeNegative(): void
+    {
+        $this->expectException(\PDOException::class);
+        $this->pdo->exec("INSERT INTO products (category_id, name, unit_price) VALUES (1, 'Test', -1)");
     }
 }
