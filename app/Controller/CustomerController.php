@@ -18,24 +18,13 @@ class CustomerController
     private Csrf $csrf;
     private Flash $flash;
 
-    /**
-     * @param Engine<object> $app
-     */
-    public function __construct(Engine $app, CustomerModel $customers)
-    {
-        $this->app       = $app;
-        $this->customers = $customers;
-    }
-
-    /* 
-            public function __construct(Engine $app, CustomerModel $customers, Csrf $csrf, Flash $flash)
+    public function __construct(Engine $app, CustomerModel $customers, Csrf $csrf, Flash $flash)
     {
         $this->app       = $app;
         $this->customers = $customers;
         $this->csrf      = $csrf;
         $this->flash     = $flash;
     }
-    */
 
     public function index(): void
     {
