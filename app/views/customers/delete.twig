@@ -7,14 +7,14 @@
         <h1>Supprimer {{ customer.last_name }} {{ customer.first_name }} ?</h1>
 
         {% if animals is not empty %}
-            <p>Ces animaux n'ont pas d'autre propriétaire et seront masqués :</p>
-            <ul>
-                {% for a in animals %}
-                    <div class="warning">
+            <div class="warning">
+                <p><strong>Ces animaux n'ont pas d'autre propriétaire et seront masqués :</strong></p>
+                <ul>
+                    {% for a in animals %}
                         <li>{{ a.name }} ({{ a.species }})</li>
-                    </div>
-                {% endfor %}
-            </ul>
+                    {% endfor %}
+                </ul>
+            </div>
         {% else %}
             <p>Aucun animal ne sera masqué.</p>
         {% endif %}

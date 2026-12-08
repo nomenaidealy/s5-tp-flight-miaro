@@ -10,7 +10,7 @@
     </head>
     <body>
         <header>
-            <div class="brand">FlightPHP</div>
+            <a href="{{ base_url }}" class="brand">Miaro</a>
             <nav>
                 <a href="{{ base_url }}">Accueil</a>
                 {% set me = current_user() %}
@@ -24,7 +24,7 @@
                     {% if me.role == 'admin' %}
                         <a href="{{ base_url }}admin/users">Comptes</a>
                     {% endif %}
-                    <span class="muted">{{ me.name }} ({{ {user: 'Utilisateur', manager: 'Gestionnaire', admin: 'Administrateur'}[me.role] }})</span>
+                    <span class="muted">{{ me.name }} ({{ {user: 'Utilisateur', manager: 'Gestionnaire', admin: 'Administrateur'} [me.role] }})</span>
                     <form method="post" action="{{ base_url }}logout" class="inline-form">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <button type="submit">Se déconnecter</button>

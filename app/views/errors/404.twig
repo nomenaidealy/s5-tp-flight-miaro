@@ -3,9 +3,9 @@
 {% block title %}Page introuvable{% endblock %}
 
 {% block body %}
-<div class="card">
+<div class="card card-narrow card-center">
     <h1>Page introuvable</h1>
-    <p>La page que vous cherchez n'existe pas ou n'est plus disponible.</p>
+    <div class="flash flash-error" role="alert">La page que vous cherchez n'existe pas ou n'est plus disponible.</div>
     <p><a href="{{ base_url }}">Retour à l'accueil</a></p>
 </div>
 {% endblock %}

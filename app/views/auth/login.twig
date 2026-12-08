@@ -3,11 +3,11 @@
 {% block title %}Connexion{% endblock %}
 
 {% block body %}
-<div class="card">
+<div class="card card-narrow card-center">
     <h1>Connexion</h1>
 
     {% if error is defined and error %}
-        <p class="flash flash-error">{{ error }}</p>
+        <div class="flash flash-error" role="alert">{{ error }}</div>
     {% endif %}
 
     <form method="post" action="{{ base_url }}login">

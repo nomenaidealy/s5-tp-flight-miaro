@@ -57,13 +57,13 @@
             </tbody>
         </table>
 
-        <p class="muted">
+        <p class="pagination">
             {% if result.page > 1 %}
-                <a href="{{ base_url }}customers?{{ {q: q, sort: sort, dir: dir, page: result.page - 1}|url_encode }}" class="btn tbn-secondary">Précédent</a>
+                <a href="{{ base_url }}customers?{{ {q: q, sort: sort, dir: dir, page: result.page - 1}|url_encode }}" class="btn btn-secondary">Précédent</a>
             {% endif %}
             page {{ result.page }} sur {{ result.pages }}
             {% if result.page < result.pages %}
-                <a href="{{ base_url }}customers?{{ {q: q, sort: sort, dir: dir, page: result.page + 1}|url_encode }}" class="btn tbn-secondary>Suivant</a>
+                <a href="{{ base_url }}customers?{{ {q: q, sort: sort, dir: dir, page: result.page + 1}|url_encode }}" class="btn btn-secondary">Suivant</a>
             {% endif %}
         </p>
     {% endif %}

@@ -56,15 +56,4 @@
             </p>
         </form>
     </div>
-
-    {# JS interdit sans nonce #}
-    <script nonce="{{ csp_nonce }}">
-        document
-            .getElementById("customer-form")
-            .addEventListener("submit", function () {
-                var button = document.getElementById("customer-submit");
-                button.disabled = true;
-                button.textContent = "Enregistrement…";
-            });
-    </script>
 {% endblock %}

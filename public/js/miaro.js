@@ -11,3 +11,15 @@ document.addEventListener('submit', function (event) {
         button.textContent = 'Envoi en cours…';
     }
 });
+
+window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) {
+        return;
+    }
+
+    document.querySelectorAll('button[aria-busy="true"]').forEach(function (button) {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        button.textContent = button.dataset.label;
+    });
+});
