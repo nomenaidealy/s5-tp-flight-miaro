@@ -3,9 +3,9 @@
 {% block title %}Accès refusé{% endblock %}
 
 {% block body %}
-<div class="card">
+<div class="card card-narrow card-center">
     <h1>Accès refusé</h1>
-    <p>Votre rôle ne permet pas d'accéder à cette page.</p>
+    <div class="flash flash-error" role="alert">Votre rôle ne permet pas d'accéder à cette page.</div>
     <p><a href="{{ base_url }}">Retour à l'accueil</a></p>
 </div>
 {% endblock %}
