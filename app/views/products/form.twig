@@ -15,6 +15,7 @@
 
         <form method="post" action="{{ base_url }}products{{ editing ? '/' ~ product.id ~ '/edit' : '' }}" novalidate>
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if not editing %}<input type="hidden" name="form_token" value="{{ form_token() }}">{% endif %}
 
             <div class="field{{ errors.name is defined ? ' field-error' : '' }}">
                 <label for="name">Nom <span aria-hidden="true">*</span></label>

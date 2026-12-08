@@ -20,6 +20,7 @@
             novalidate
         >
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if not editing %}<input type="hidden" name="form_token" value="{{ form_token() }}">{% endif %}
 
             {% set fields = [
             {name: 'last_name',  label: 'Nom',       type: 'text',  required: true,  max: 100, hint: ''},
