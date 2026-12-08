@@ -122,18 +122,41 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+**Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-**Difficultés rencontrées :** …
+**Entités retenues (9 tables) :** users, customers, animals, animal_owners, categories, products, orders, consultations, order_lines.
+
+**Clés :**
+- Chaque table a une clé primaire `id` (INTEGER), sauf `animal_owners` qui a une clé composée `(animal_id, customer_id)`.
+- Les clés étrangères relient les tables entre elles (par exemple `orders.customer_id` vers `customers`), et `PRAGMA foreign_keys = ON` est activé à chaque connexion.
+
+**Choix importants :**
+- **Relation N à N animaux/propriétaires** : un animal peut avoir plusieurs propriétaires et inversement, d'où la table `animal_owners`. Un index partiel garantit un seul contact principal actuel par animal ; un ancien contact (`until` rempli) ne bloque pas un nouveau.
+- **Facture et consultation séparées** : `orders` est le passage d'un propriétaire, `consultations` l'examen d'un animal. Un passage peut concerner plusieurs animaux, et une vente seule (croquettes) n'a pas de consultation.
+- **Cohérence facture/consultation** : une ligne de facture ne peut pointer que vers une consultation de la même facture (clé étrangère composée `(consultation_id, order_id)`).
+- **Prix copié** : `order_lines.unit_price` copie le prix du produit au moment de la vente, pour que les anciennes factures ne changent pas si le tarif évolue.
+- **Montants en entiers** : les prix sont en Ariary, stockés en INTEGER, pour éviter les erreurs d'arrondi.
+- **Suppression logique** : `customers`, `animals` et `products` ont une colonne `deleted_at`. On masque au lieu d'effacer, pour garder l'historique des factures. Les autres tables n'en ont pas besoin.
+
+**Contraintes :**
+- `CHECK` sur les valeurs autorisées : role (user, manager, admin), status (open, done, paid, cancelled), sex (M, F, ?), is_active et is_primary (0 ou 1).
+- `CHECK` sur les nombres : quantity supérieure à 0, unit_price supérieur ou égal à 0, weight_kg supérieur à 0.
+- Un compte actif doit avoir un rôle.
+- Un animal n'est examiné qu'une seule fois par facture (`UNIQUE (order_id, animal_id)`).
+- E-mail utilisateur et nom de catégorie uniques.
+
+**Difficultés rencontrées :**
+- SQLite ne vérifie pas les clés étrangères par défaut... Il faut faire `PRAGMA foreign_keys=ON;` avant chaque requête
+- SQLite n'a pas de type de données DATE, du coup on utilise TEXT mais il faut respecter le format `AAAA-MM-JJ`
 
 ---
 
@@ -141,7 +164,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
+| Liste | [ x ] | … | … |
 | Pagination | [ ] | … | … |
 | Détail | [ ] | … | … |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
