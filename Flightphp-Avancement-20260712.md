@@ -29,7 +29,7 @@
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/26 |
 | 5 | Modèle de données et base SQLite | Terminé | 07/12/26 |
 | 6 | Première entité de bout en bout (clients) | Terminé | 08/12/26 |
-| 7 | Authentification et rôles | À faire | 08/12/26 |
+| 7 | Authentification et rôles | Terminé | 08/12/26 |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -89,7 +89,7 @@
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
@@ -133,8 +133,6 @@
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-**Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
-
 **Entités retenues (9 tables) :** users, customers, animals, animal_owners, categories, products, orders, consultations, order_lines.
 
 **Clés :**
@@ -166,13 +164,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [x] | 08/12/26 | 4074 |
-| Pagination | [x] | 08/12/26 | 4074 |
-| Détail | [x] | 08/12/26 | 4074 |
-| Page 404 pour un identifiant inexistant | [x] | 08/12/26 | 4074 |
-| Formulaire de création avec validation côté serveur | [x] | 08/12/26 | 3973 |
-| Modification | [x] | 08/12/26 | 3973 |
-| Suppression avec confirmation | [x] | 08/12/26 | 4074 : suppression ; 3973 : jeton CSRF et messages |
+| Liste | [x] | 08/12/26 | ETU 2 |
+| Pagination | [x] | 08/12/26 | ETU 2 |
+| Détail | [x] | 08/12/26 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [x] | 08/12/26 | ETU 2 |
+| Formulaire de création avec validation côté serveur | [x] | 08/12/26 | ETU 1 |
+| Modification | [x] | 08/12/26 | ETU 1 |
+| Suppression avec confirmation | [x] | 08/12/26 | les deux |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -188,11 +186,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [x] | 08/12/26 | 4074 |
-| Connexion avec mot de passe haché | [x] | 08/12/26 | 3973 |
-| Déconnexion | [x] | 08/12/26 | 3973 |
-| Protection des pages selon le rôle | [x] | 08/12/26 | 4074 |
-| Contrôle des droits sur chaque route | [x] | 08/12/26 | 4074 |
+| Inscription | [x] | 08/12/26 | ETU 2 |
+| Connexion avec mot de passe haché | [x] | 08/12/26 | ETU 1 |
+| Déconnexion | [x] | 08/12/26 | ETU 1 |
+| Protection des pages selon le rôle | [x] | 08/12/26 | ETU 2 |
+| Contrôle des droits sur chaque route | [x] | 08/12/26 | ETU 2 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -237,7 +235,10 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 07/12/26 | 1h30 | Etape 1 à 3 | … | … |
+| 07/12/26 | 2h | Etape 4 et 5 | … | … |
+| 08/12/26 | 2h | Etape 6 et 7 | … | … |
+
 
 ---
 
