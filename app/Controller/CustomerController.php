@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\CustomerModel;
 use App\Utils\Csrf;
 use App\Utils\Flash;
+use App\Validation\CustomerValidator;
 use flight\Engine;
 
 class CustomerController
@@ -17,13 +18,15 @@ class CustomerController
     private CustomerModel $customers;
     private Csrf $csrf;
     private Flash $flash;
+    private CustomerValidator $validator;
 
-    public function __construct(Engine $app, CustomerModel $customers, Csrf $csrf, Flash $flash)
+    public function __construct(Engine $app, CustomerModel $customers, Csrf $csrf, Flash $flash, CustomerValidator $validator)
     {
         $this->app       = $app;
         $this->customers = $customers;
         $this->csrf      = $csrf;
         $this->flash     = $flash;
+        $this->validator = $validator;
     }
 
     public function index(): void
@@ -82,8 +85,7 @@ class CustomerController
         $id = (int) $id;
         $token = $this->app->request()->data['csrf_token'] ?? null;
 
-        if (!$this->csrf->check(is_string($token) ? $token : null)) {
-            $this->app->halt(400, 'Requête invalide');
+        if (!$this->hasValidCsrf()) {
             return;
         }
 
@@ -95,5 +97,99 @@ class CustomerController
         $this->customers->softDelete($id);
         $this->flash->add('success', 'Propriétaire supprimé.');
         $this->app->redirect('/customers');
+    }
+
+    public function create(): void
+    {
+        $this->renderForm(null, [], []);
+    }
+
+    public function store(): void
+    {
+        if ($this->hasValidCsrf()) {
+            return;
+        }
+
+        $result = $this->validator->validate($this->formInput());
+        if ($result['errors'] !== []) {
+            $this->app->response()->status(422);
+            $this->renderForm(null, $result['data'], $result['errors']);
+            return;
+        }
+
+        $id = $this->customers->create($result['data']);
+        $this->flash->add('success', 'Propriétaire ajouté.');
+
+        $this->app->redirect('/customers/' . $id);
+    }
+
+    public function edit($id): void
+    {
+        $customer = $this->customers->find((int) $id);
+        if ($customer === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        $this->renderForm($customer, $customer, []);
+    }
+
+    public function update($id): void
+    {
+        $id = (int) $id;
+        $customer = $this->customers->find($id);
+        if ($customer === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        if (!$this->hasValidCsrf()) {
+            return;
+        }
+
+        $result = $this->validator->validate($this->formInput());
+        if ($result['errors'] !== []) {
+            $this->app->response()->status(422);
+            $this->renderForm($customer, $result['data'], $result['errors']);
+            return;
+        }
+
+        $this->customers->update($id, $result['data']);
+        $this->flash->add('success', 'Propriétaire modifié.');
+        $this->app->redirect('/customers/' . $id);
+    }
+
+    private function renderForm(?array $customer, array $values, array $errors): void
+    {
+        $this->app->render('customers/form', [
+            'customer' => $customer,
+            'values'   => $values,
+            'errors'   => $errors,
+        ]);
+    }
+
+    private function formInput(): array
+    {
+        $data = $this->app->request()->data;
+
+        return [
+            'last_name'  => $data['last_name'] ?? null,
+            'first_name' => $data['first_name'] ?? null,
+            'phone'      => $data['phone'] ?? null,
+            'email'      => $data['email'] ?? null,
+            'address'    => $data['address'] ?? null,
+        ];
+    }
+
+    private function hasValidCsrf(): bool
+    {
+        $token = $this->app->request()->data['csrf_token'] ?? null;
+
+        if (!$this->csrf->check(is_string($token) ? $token : null)) {
+            $this->app->halt(400, 'Requête invalide');
+            return false;
+        }
+
+        return true;
     }
 }

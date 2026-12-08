@@ -92,6 +92,43 @@
                 border-radius: 4px;
                 font-size: 0.9em;
             }
+            .field {
+                margin-bottom: 1rem;
+            }
+            .field label {
+                display: block;
+                margin-bottom: 0.25rem;
+                font-weight: 600;
+            }
+            .field input {
+                width: 100%;
+                max-width: 28rem;
+                padding: 0.5rem;
+                border-radius: 4px;
+                border: 1px solid var(--border);
+                background: var(--bg);
+                color: var(--text);
+            }
+            .field-error input {
+                border-color: #c0392b;
+            }
+            .error {
+                color: #ff6b6b;
+                margin: 0.25rem 0 0;
+                font-size: 0.9rem;
+            }
+            button {
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                border: none;
+                background: var(--accent);
+                color: #fff;
+                cursor: pointer;
+            }
+            button:disabled {
+                opacity: 0.6;
+                cursor: wait;
+            }
         </style>
         {% block head %}{% endblock %}
     </head>
