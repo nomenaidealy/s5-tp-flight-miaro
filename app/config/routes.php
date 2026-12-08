@@ -12,7 +12,7 @@ use Twig\Environment;
 use App\Controller\AuthController;
 
 $auth    = $app->make(Auth::class);
-$twigEnv = $app->get('twig');
+$twigEnv = $twig;
 $staff   = new RoleMiddleware($app, $auth, $twigEnv, ['user', 'manager']);
 $manager = new RoleMiddleware($app, $auth, $twigEnv, ['manager']);
 $admin   = new RoleMiddleware($app, $auth, $twigEnv, ['admin']);

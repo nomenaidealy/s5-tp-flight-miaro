@@ -20,10 +20,11 @@ class RoleMiddleware
     private array $roles;
 
   
-    public function __construct(Engine $app, Auth $auth, $twig = null, array $roles = [])
+    public function __construct(Engine $app, Auth $auth, Environment $twig, array $roles = [])
     {
         $this->app   = $app;
         $this->auth  = $auth;
+        $this->twig = $twig;
         $this->roles = $roles;
     }
 
@@ -40,7 +41,7 @@ class RoleMiddleware
 
 
         if ($this->roles !== [] && !$this->auth->hasRole(...$this->roles)) {
-            $this->app->halt(403, $this->app->get('twig')->render('errors/403.twig'));
+            $this->app->halt(403, $this->twig->render('errors/403.twig'));
         }
     }
 }
