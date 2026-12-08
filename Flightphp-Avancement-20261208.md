@@ -39,8 +39,8 @@
 | 1 | Produits et catégories | terminé | 08/12/26 |
 | 2 | Commandes et lignes de commande | Terminé | 08/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 08/12/26 |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 4 | Formulaires complets | Terminé | 08/12/26 |
+| 5 | Suppression logique et suppression définitive | Terminé | 08/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -141,12 +141,12 @@ Double envoi : jeton à usage unique (`FormToken`) + bouton désactivé pendant 
 - [x] Champ `deleted_at` présent sur les entités concernées
 - [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+Suppression logique sur les produits, les clients et les visites. Suppression définitive possible pour les produits et clients par l'administrateur, depuis la corbeille, mais seulement si aucune facture ne lui est adressée : la base garantit aussi cette protection (avec foreign_key). Quand un propriétaire est définitevement supprimé, ses animaux qui n'ont plus d'autre propriétaire ni de consultation sont aussi supprimés.
 
 ---
 
