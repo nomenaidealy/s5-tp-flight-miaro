@@ -13,8 +13,11 @@
             <div class="flash flash-error" role="alert">Le formulaire contient des erreurs : corrigez les champs indiqués.</div>
         {% endif %}
 
-        <form method="post" action="{{ base_url }}products{{ editing ? '/' ~ product.id ~ '/edit' : '' }}" novalidate
-        {% if not editing %}autocomplete="off"{% endif %}>
+        <form
+            method="post"
+            action="{{ base_url }}products{{ editing ? '/' ~ product.id ~ '/edit' : '' }}"
+            {% if not editing %}autocomplete="off"{% endif %}
+        >
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             {% if not editing %}<input type="hidden" name="form_token" value="{{ form_token() }}">{% endif %}
 
@@ -25,6 +28,7 @@
                     id="name"
                     name="name"
                     value="{{ values.name ?? '' }}"
+                    minlength="2"
                     maxlength="100"
                     required
                     {% if errors.name is defined %}aria-invalid="true"
@@ -59,6 +63,8 @@
                     name="unit_price"
                     value="{{ values.unit_price ?? '' }}"
                     required
+                    pattern="[0-9]{1,8}"
+                    title="Nombre entier d'ariary, sans espace ni virgule"
                     {% if errors.unit_price is defined %}aria-invalid="true"
                     aria-describedby="unit_price-error"{% else %}aria-describedby="unit_price-hint"{% endif %}
                 >

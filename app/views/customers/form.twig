@@ -17,12 +17,7 @@
             method="post"
             id="customer-form"
             action="{{ base_url }}customers{{ editing ? '/' ~ customer.id ~ '/edit' : '' }}"
-<<<<<<< HEAD
-            
-=======
-            novalidate
             {% if not editing %}autocomplete="off"{% endif %}
->>>>>>> 037d85043b19855b55ba125a180cce73fddbbf9d
         >
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             {% if not editing %}<input type="hidden" name="form_token" value="{{ form_token() }}">{% endif %}
