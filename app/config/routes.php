@@ -1,6 +1,16 @@
 <?php
 
+/**
+ * Routes de l'application Miaro.
+ *
+ * @var \flight\net\Router $router
+ * @var \flight\Engine<object> $app
+ * @var \App\Utils\Config $config
+ * @var \Twig\Environment $twig  (créé dans services.php)
+ */
 
+use App\Controller\AdminUserController;
+use App\Controller\AuthController;
 use App\Controller\CustomerController;
 use App\Controller\HomeController;
 use App\Controller\RegisterController;
@@ -8,8 +18,6 @@ use App\Middleware\RoleMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\Auth;
 use flight\net\Router;
-use Twig\Environment;
-use App\Controller\AuthController;
 
 $auth    = $app->make(Auth::class);
 $twigEnv = $twig;
@@ -18,8 +26,15 @@ $manager = new RoleMiddleware($app, $auth, $twigEnv, ['manager']);
 $admin   = new RoleMiddleware($app, $auth, $twigEnv, ['admin']);
 $logged  = new RoleMiddleware($app, $auth, $twigEnv);
 
-$router->group('', function (Router $router) use ($config, $staff, $manager) {
+$router->group('', function (Router $router) use ($staff, $manager, $admin, $logged) {
     $router->get('/', [HomeController::class, 'index']);
+
+    // Authentification
+    $router->get('/register', [RegisterController::class, 'show']);
+    $router->post('/register', [RegisterController::class, 'register']);
+    $router->get('/login', [AuthController::class, 'showLogin']);
+    $router->post('/login', [AuthController::class, 'login']);
+    $router->post('/logout', [AuthController::class, 'logout'])->addMiddleware($logged);
 
     // Propriétaires : réservé aux rôles user et manager
     $router->group('/customers', function (Router $router) use ($manager) {
@@ -37,9 +52,9 @@ $router->group('', function (Router $router) use ($config, $staff, $manager) {
             ->addMiddleware($manager);
     }, [$staff]);
 
-    $router->get('/register', [RegisterController::class, 'show']);
-    $router->post('/register', [RegisterController::class, 'register']);
-    $router->get('/login', [AuthController::class, 'showLogin']);
-    $router->post('/login', [AuthController::class, 'login']);
-    $router->post('/logout', [AuthController::class, 'logout']);
+    // Administration des comptes : administrateur seulement
+    $router->group('/admin/users', function (Router $router) {
+        $router->get('', [AdminUserController::class, 'index']);
+        $router->post('/@id:[0-9]+', [AdminUserController::class, 'update']);
+    }, [$admin]);
 }, [SecurityHeadersMiddleware::class]);
