@@ -177,12 +177,21 @@ class OrderController
     private function formInput(): array
     {
         $data  = $this->app->request()->data;
+        $text  = static fn($v): string => is_scalar($v) ? (string) $v : '';
         $lines = $data['lines'] ?? [];
 
+        if (is_array($lines)) {
+            $lines = array_map(static fn($row): array => [
+                'id'         => $text(is_array($row) ? ($row['id'] ?? '') : ''),
+                'product_id' => $text(is_array($row) ? ($row['product_id'] ?? '') : ''),
+                'quantity'   => $text(is_array($row) ? ($row['quantity'] ?? '') : ''),
+            ], array_values($lines));
+        }
+
         return [
-            'customer_id' => $data['customer_id'] ?? '',
-            'visit_date'  => $data['visit_date'] ?? '',
-            'lines'       => is_array($lines) ? array_values($lines) : $lines,
+            'customer_id' => $text($data['customer_id'] ?? ''),
+            'visit_date'  => $text($data['visit_date'] ?? ''),
+            'lines'       => $lines,
         ];
     }
 
