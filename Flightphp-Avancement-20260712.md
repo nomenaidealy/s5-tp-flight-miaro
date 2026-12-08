@@ -119,7 +119,14 @@
 | F4 — Liste : pagination côté client ou côté serveur ? Comment trier et filtrer sans tout charger ? | Côté client, tout est chargé puis découpé dans le navigateur ; côté serveur, la base ne renvoie que la page demandée (`LIMIT`/`OFFSET`). Tri et filtres se font dans la requête SQL (`ORDER BY`, `WHERE`). Notre application procède côté serveur. | |
 | F6 — Formulaire : où valider les données ? Comment éviter le double envoi ? | Toujours côté serveur, car la validation du navigateur peut être contournée. Double envoi : rediriger après chaque POST réussi (Post/Redirect/Get) et désactiver le bouton à l'envoi. | |
 | F7 : Suppression : Suppression logique ou définitive ? et Que devient une donnée liée ? | Suppression logique : on ne efface pas la ligne, on remplit une date (deleted_at) pour la masquer, ce qui garde l'historique ; la suppression définitive l'efface pour toujours. Les données liées (animaux, factures) restent intactes et gardent leur référence, sinon les clés étrangères refuseraient la suppression ou casseraient l'historique. | |
-
+| D1 : Piste | Persona : portrait fictif d'un utilisateur type (Fanja, secrétaire, 34 ans, enregistre 30 passages par jour sur un vieux PC). Parcours : suite d'étapes pour atteindre un but (accueillir un propriétaire, retrouver sa fiche, créer le passage) | |
+| D2 : Structurer l'information | Menu : peu d'entrées, regroupées selon les tâches et adaptées au rôle. Tri par cartes : des utilisateurs classent des cartes (« vaccin », « facture »…) pour révéler leur façon de regrouper l'information. | | 
+| D3 : Identité visuelle | Charte : couleurs et leurs rôles, police, tailles de texte, logo, ton des messages (voir la charte de ce plan). ||
+| D4 : Mise en forme | Grille et largeur de contenu fixes, échelle d'espacement (4, 8, 16, 24, 32), hiérarchie typographique (28, 20, 16, 14). | |
+| D5 : Couleur et accessibilité | Contraste minimal de 4,5:1 pour le texte (3:1 pour le texte large). Zone cliquable d'au moins 24 × 24 px (WCAG 2.2 AA) ; Miaro vise 44 px. | | 
+| D6 : Composants cohérents | Design system : ensemble de composants réutilisables, avec leurs règles et leurs jetons (couleurs, espacements) ; ici, la planche « Charte et composants ». | |
+| D7 : Retour visuel et états | États d'un composant : normal, survol, focus, désactivé, erreur, chargement ; pour une liste : vide, chargement, erreur. | |
+| D8 : Prototyper et tester | Outils : Figma, Penpot, papier. Test à 5 utilisateurs : donner une tâche (« trouve la fiche de Rakoto »), observer sans aider, noter les blocages. | |
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
