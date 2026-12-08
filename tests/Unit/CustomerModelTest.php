@@ -92,4 +92,55 @@ class CustomerModelTest extends TestCase
         $deletedAt = $this->db->fetchField('SELECT deleted_at FROM animals WHERE id = 1');
         $this->assertNull($deletedAt);
     }
+
+    public function testDeletedListsOnlySoftDeleted(): void
+    {
+        $ids = array_map('intval', array_column($this->model->deleted(), 'id'));
+
+        $this->assertSame([25], $ids);
+    }
+
+    public function testPurgeRefusesActiveCustomer(): void
+    {
+        $this->assertFalse($this->model->purge(2));
+        $this->assertNotNull($this->model->find(2));
+    }
+
+    public function testPurgeRefusedWhenCustomerHasOrders(): void
+    {
+        $this->model->softDelete(1);
+
+        $this->assertFalse($this->model->purge(1));
+        $this->assertNotNull($this->model->findDeleted(1));
+        $this->assertSame(2, $this->model->ordersCount(1));
+    }
+
+    public function testPurgeRemovesCustomerAndOrphanAnimals(): void
+    {
+        $this->assertTrue($this->model->purge(25));
+
+        $this->assertSame(0, (int) $this->db->query('SELECT COUNT(*) FROM customers WHERE id = 25')->fetchColumn());
+        $this->assertSame(0, (int) $this->db->query('SELECT COUNT(*) FROM animals WHERE id = 30')->fetchColumn());
+    }
+
+    public function testPurgeKeepsAnimalWithAnotherOwner(): void
+    {
+        $this->db->exec("INSERT INTO customers (id, last_name, phone, deleted_at) VALUES (90, 'Test', '0340000000', datetime('now'))");
+        $this->db->exec("INSERT INTO animals (id, name, species) VALUES (90, 'Solo', 'chat'), (91, 'Partage', 'chien')");
+        $this->db->exec('INSERT INTO animal_owners (animal_id, customer_id, is_primary) VALUES (90, 90, 1), (91, 90, 0), (91, 2, 0)');
+
+        $this->assertTrue($this->model->purge(90));
+
+        $this->assertSame(0, (int) $this->db->query('SELECT COUNT(*) FROM animals WHERE id = 90')->fetchColumn());
+        $this->assertSame(1, (int) $this->db->query('SELECT COUNT(*) FROM animals WHERE id = 91')->fetchColumn());
+        $this->assertSame(1, (int) $this->db->query('SELECT COUNT(*) FROM animal_owners WHERE animal_id = 91')->fetchColumn());
+    }
+
+    public function testRestoreBringsCustomerBackInSearch(): void
+    {
+        $this->model->restore(25);
+
+        $this->assertNotNull($this->model->find(25));
+        $this->assertGreaterThan(0, $this->model->paginate('Ramanantsoa', 'last_name', 'asc', 1)['total']);
+    }
 }

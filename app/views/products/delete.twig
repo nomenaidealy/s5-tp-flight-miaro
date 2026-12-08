@@ -1,0 +1,16 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Supprimer {{ product.name }}{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Supprimer « {{ product.name }} » ?</h1>
+    <p>Le produit ne sera plus proposé ; les factures existantes le gardent.</p>
+
+    <form method="post" action="{{ base_url }}products/{{ product.id }}/delete">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-danger" type="submit">Supprimer</button>
+        <a href="{{ base_url }}products/{{ product.id }}">Annuler</a>
+    </form>
+</div>
+{% endblock %}

@@ -16,6 +16,7 @@ use App\Controller\ProductController;
 use App\Controller\OrderController;
 use App\Controller\HomeController;
 use App\Controller\RegisterController;
+use App\Controller\TrashController;
 use App\Middleware\RoleMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\Auth;
@@ -69,6 +70,8 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
         $router->post('', [ProductController::class, 'store'])->addMiddleware($manager);
         $router->get('/@id:[0-9]+/edit', [ProductController::class, 'edit'])->addMiddleware($manager);
         $router->post('/@id:[0-9]+/edit', [ProductController::class, 'update'])->addMiddleware($manager);
+        $router->get('/@id:[0-9]+/delete', [ProductController::class, 'confirmDelete'])->addMiddleware($manager);
+        $router->post('/@id:[0-9]+/delete', [ProductController::class, 'destroy'])->addMiddleware($manager);
     }, [$staff]);
 
     // Passages : user et manager ; « ses propres passages » est vérifié dans le contrôleur
@@ -82,4 +85,12 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
         $router->post('/@id:[0-9]+/status', [OrderController::class, 'changeStatus']);
         $router->get('/@id:[0-9]+/cancel', [OrderController::class, 'confirmCancel'])->addMiddleware($manager);
     }, [$staff]);
+
+    // Corbeille : administrateur seulement
+    $router->group('/admin/trash', function (Router $router) {
+        $router->get('', [TrashController::class, 'index']);
+        $router->get('/@type:customers|products/@id:[0-9]+/purge', [TrashController::class, 'confirmPurge']);
+        $router->post('/@type:customers|products/@id:[0-9]+/purge', [TrashController::class, 'purge']);
+        $router->post('/@type:customers|products/@id:[0-9]+/restore', [TrashController::class, 'restore']);
+    }, [$admin]);
 }, [SecurityHeadersMiddleware::class]);
