@@ -347,3 +347,42 @@ tr.pending { background: var(--attente); }
 .filters .actions { padding-bottom: 2px; }
 th a { color: inherit; text-decoration: none; }
 th a:hover { text-decoration: underline; }
+
+/* ---------- Graphique du tableau de bord ---------- */
+.chart {
+  margin: 0;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-bar {
+  fill: var(--principal);
+}
+
+.chart-bar:hover {
+  fill: var(--principal-fonce);
+}
+
+.chart-axis {
+  stroke: var(--texte-2);
+  stroke-width: 1;
+}
+
+.chart-grid {
+  stroke: var(--bordure);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.chart-label {
+  fill: var(--texte-2);
+  font-size: 12px;
+}
+
+.chart details {
+  margin-top: var(--espace-3);
+}
