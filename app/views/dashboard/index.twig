@@ -1,0 +1,68 @@
+{% extends 'layout.twig' %}
+{% import 'dashboard/_chart.twig' as chart %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block body %}
+{% set period = {from: from, to: to} %}
+
+<div class="card">
+    <h1>Tableau de bord</h1>
+    <p class="muted">Période : du {{ from|date('d/m/Y') }} au {{ to|date('d/m/Y') }}</p>
+
+    <p>
+        <a class="btn {{ range == '7d' ? '' : 'btn-secondary' }}" href="{{ base_url }}dashboard?range=7d">7 jours</a>
+        <a class="btn {{ range == '30d' ? '' : 'btn-secondary' }}" href="{{ base_url }}dashboard?range=30d">30 jours</a>
+        <a class="btn {{ range == 'month' ? '' : 'btn-secondary' }}" href="{{ base_url }}dashboard?range=month">Ce mois-ci</a>
+        <a class="btn {{ range == '12m' ? '' : 'btn-secondary' }}" href="{{ base_url }}dashboard?range=12m">12 mois</a>
+    </p>
+
+    <form method="get" action="{{ base_url }}dashboard">
+        <div class="field">
+            <label for="from">Du</label>
+            <input type="date" id="from" name="from" value="{{ from }}" required>
+        </div>
+        <div class="field">
+            <label for="to">Au</label>
+            <input type="date" id="to" name="to" value="{{ to }}" required>
+        </div>
+        <button class="btn" type="submit">Afficher</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Passages du jour</h2>
+    <p><strong>{{ today.count }}</strong> passage{{ today.count > 1 ? 's' : '' }}
+        · {{ today.amount|number_format(0, ',', ' ') }} Ar</p>
+    <a href="{{ base_url }}orders?{{ {from: 'now'|date('Y-m-d'), to: 'now'|date('Y-m-d')}|url_encode }}">Voir la liste</a>
+</div>
+
+<div class="card">
+    <h2>Chiffre d'affaires encaissé</h2>
+    <p><strong>{{ revenue.amount|number_format(0, ',', ' ') }} Ar</strong>
+        · {{ revenue.count }} passage{{ revenue.count > 1 ? 's' : '' }} payé{{ revenue.count > 1 ? 's' : '' }}</p>
+    <a href="{{ base_url }}orders?{{ period|merge({status: 'paid'})|url_encode }}">Voir la liste</a>
+</div>
+
+<div class="card">
+    <h2>À régler</h2>
+    <p><strong>{{ pending.count }}</strong> passage{{ pending.count > 1 ? 's' : '' }}
+        · {{ pending.amount|number_format(0, ',', ' ') }} Ar</p>
+    <a href="{{ base_url }}orders?{{ period|merge({status: 'done'})|url_encode }}">Voir la liste</a>
+</div>
+
+<div class="card">
+    <h2>Brouillons</h2>
+    <p><strong>{{ drafts.count }}</strong> passage{{ drafts.count > 1 ? 's' : '' }}
+        · {{ drafts.amount|number_format(0, ',', ' ') }} Ar</p>
+    <a href="{{ base_url }}orders?{{ period|merge({status: 'open'})|url_encode }}">Voir la liste</a>
+</div>
+
+<div class="card">
+    <h2>Évolution du chiffre d'affaires</h2>
+    {% if revenue.count == 0 %}
+        <p>Aucun passage payé sur cette période.</p>
+    {% endif %}
+    {{ chart.bars(points, unit) }}
+</div>
+{% endblock %}
