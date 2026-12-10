@@ -1,5 +1,6 @@
 {% extends 'layout.twig' %}
 {% import 'dashboard/_chart.twig' as chart %}
+{% import 'dashboard/_chart.twig' as chart %}
 
 {% block title %}Tableau de bord{% endblock %}
 
@@ -65,4 +66,14 @@
     {% endif %}
     {{ chart.bars(points, unit) }}
 </div>
+
+<div class="card">
+    <h2>Chiffre d'affaires par catégorie</h2>
+    {% if categories is empty %}
+        <p>Aucun passage payé sur cette période.</p>
+    {% else %}
+        {{ chart.categories(categories) }}
+    {% endif %}
+</div>
+
 {% endblock %}

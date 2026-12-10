@@ -66,6 +66,7 @@ class DashboardController
             'pending' => $this->orders->totals($base + ['status' => 'done']),
             'drafts'  => $this->orders->totals($base + ['status' => 'open']),
             'points'  => $this->orders->revenueByPeriod($from, $to, $unit),
+            'categories' => $this->orders->revenueByCategory($from, $to),
         ]);
     }
 }
