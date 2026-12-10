@@ -213,7 +213,7 @@ class OrderModel
         $stmt = $this->db->prepare(
             'SELECT COUNT(*) AS count, COALESCE(SUM(total), 0) AS amount
                FROM (' . self::SELECT . ') AS t'
-            . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where))
+                . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where))
         );
         $stmt->execute($params);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -247,6 +247,22 @@ class OrderModel
         }
 
         return $points;
+    }
+
+    public function revenueByCategory(string $from, string $to): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT c.name AS category, COALESCE(SUM(l.quantity * l.unit_price), 0) AS amount
+               FROM categories c
+               LEFT JOIN products p    ON p.category_id = c.id
+               LEFT JOIN order_lines l ON l.product_id = p.id
+                    AND l.order_id IN (SELECT id FROM orders WHERE status = 'paid' AND visit_date BETWEEN ? AND ?)
+              GROUP BY c.id, c.name
+              ORDER BY amount DESC, c.name"
+        );
+        $stmt->execute([$from, $to]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     private function where(array $filters): array

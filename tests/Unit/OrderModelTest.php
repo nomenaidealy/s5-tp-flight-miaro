@@ -208,4 +208,22 @@ class OrderModelTest extends TestCase
 
         $this->assertLessThan($before, $this->model->totals($this->filters(['status' => 'paid']))['amount']);
     }
+
+    public function testRevenueByCategorySumEqualsPaidTotal(): void
+    {
+        $rows = $this->model->revenueByCategory('2025-01-01', '2026-12-31');
+        $paid = $this->model->totals($this->filters(['status' => 'paid', 'from' => '2025-01-01', 'to' => '2026-12-31']));
+
+        $this->assertCount(4, $rows);
+        $this->assertSame($paid['amount'], array_sum(array_column($rows, 'amount')));
+        $this->assertGreaterThanOrEqual($rows[1]['amount'], $rows[0]['amount']); // triées par montant décroissant
+    }
+
+    public function testRevenueByCategoryKeepsEmptyCategories(): void
+    {
+        $rows = $this->model->revenueByCategory('2030-01-01', '2030-01-31');
+
+        $this->assertCount(4, $rows);
+        $this->assertSame([0, 0, 0, 0], array_column($rows, 'amount'));
+    }
 }
