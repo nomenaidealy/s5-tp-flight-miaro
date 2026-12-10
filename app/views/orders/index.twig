@@ -75,6 +75,11 @@
                 {%- if filters.q %} · « {{ filters.q }} »{% endif %}
             </p>
 
+            <p>
+                total montant : 
+                {{ totals.amount|number_format(0, ',', ' ') }} Ar
+            </p>
+
             <table class="table">
                 <thead>
                     <tr>
