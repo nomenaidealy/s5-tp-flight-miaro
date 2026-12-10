@@ -41,7 +41,7 @@
 | 3 | Tri, recherche et filtres | Terminé | 08/12/26 |
 | 4 | Formulaires complets | Terminé | 08/12/26 |
 | 5 | Suppression logique et suppression définitive | Terminé | 08/12/26 |
-| 6 | Tableau de bord | À faire | … |
+| 6 | Tableau de bord | Terminé | 10/12/26 |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -154,19 +154,34 @@ Suppression logique sur les produits, les clients et les visites. Suppression d�
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 10/12/26 | les deux |
+| Chiffre d'affaires | [x] | 10/12/26 | les deux |
+| Commandes en attente | [x] | 10/12/26 | les deux |
+| Choix de la période | [x] | 10/12/26 | ETU 2 |
+| Graphique d'évolution adapté à la donnée | [x] | 10/12/26 | ETU 1 |
+| Totaux identiques à ceux des listes | [x] | 10/12/26 | les deux |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Diagramme en batons vertical et horizontal. Vertical pour le chiffre d'affaires par période (jour ou mois) et horizontal pour le CA par catégorie de services. Ce type de graphique met bien en évidence l'évolution nette sur les périodes et permet de distinguer à première vue les changements (augmentation ou diminution) rencontrés.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT o.visit_date AS period,
+       SUM(l.quantity * l.unit_price) AS amount
+FROM orders o
+JOIN order_lines l ON l.order_id = o.id
+WHERE o.status = 'paid'
+   AND o.visit_date BETWEEN ? AND ?
+GROUP BY period;
+
+SELECT  c.name AS category,
+        COALESCE(SUM(l.quantity * lunit_price), 0) AS amount
+FROM categories c
+LEFT JOIN products p ON p.category_id = c.id
+LEFT JOIN order_lines l ON l.product_id = p.id
+    AND l.order_id IN (SELECT id FROM orders WHERE status = 'paid' AND visit_date BETWEEN ? AND ?)
+GROUP BY c.id, c.name
+ORDER BY amount DESC, c.name
 ```
 
 ---
