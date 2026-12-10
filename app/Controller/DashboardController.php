@@ -1,29 +1,42 @@
-<?php 
+<?php
 
 declare(strict_types=1);
 
 namespace App\Controller;
+
+use App\Model\OrderModel;
+use App\Utils\ListParams;
 use flight\Engine;
 
 class DashboardController
 {
-    private $app ;
+    /** @var Engine<object> */
+    private $app;
 
-    public function __construct(
-        Engine $app,
-    ){
-        $this->app = $app;
+    private OrderModel $orders;
+
+    /**
+     * @param Engine<object> $app
+     */
+    public function __construct(Engine $app, OrderModel $orders)
+    {
+        $this->app    = $app;
+        $this->orders = $orders;
     }
 
-    public function index(): void 
+    public function index(): void
     {
         $query = (array) $this->app->request()->query->getData();
         $today = date('Y-m-d');
-        $from  = ListParms::date($query, 'from');
-        $to    = ListParams::date($query, 'to');
 
-        if($from !== '' && $to !== ''){
-            if($from > $to ) {  [$from , $to] = [ $to , $from];}
+        // 1. Période : deux dates valides l'emportent sur le raccourci
+        $from = ListParams::date($query, 'from');
+        $to   = ListParams::date($query, 'to');
+
+        if ($from !== '' && $to !== '') {
+            if ($from > $to) {
+                [$from, $to] = [$to, $from];
+            }
             $range = '';
         } else {
             $range = ListParams::oneOf($query, 'range', ['7d', '30d', 'month', '12m']) ?: '30d';
@@ -36,7 +49,7 @@ class DashboardController
             };
         }
 
-         // 2. Unité du graphique
+        // 2. Unité du graphique
         $days = (new \DateTime($from))->diff(new \DateTime($to))->days + 1;
         $unit = $days > 62 ? 'month' : 'day';
 
