@@ -62,6 +62,7 @@ class OrderController
         $perPage = ListParams::perPage($query);
 
         $result = $this->orders->search($filters, $sort['orderBy'], ListParams::page($query), $perPage);
+        $totals = $this->orders->totals($filters);
 
         $this->app->render('orders/index', [
             'result'  => $result,
@@ -69,6 +70,7 @@ class OrderController
             'sort'    => $sort['sort'],
             'dir'     => $sort['dir'],
             'perPage' => $perPage,
+            'totals'  => $totals,
             'query'   => array_filter($filters + [
                 'sort' => $sort['sort'],
                 'dir' => $sort['dir'],
