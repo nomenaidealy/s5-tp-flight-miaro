@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS order_status_history;
 DROP TABLE IF EXISTS password_reset_requests;
 DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS order_lines;
@@ -151,3 +152,16 @@ CREATE TABLE password_reset_requests (
 );
 
 CREATE INDEX ix_reset_requests_email ON password_reset_requests (email, created_at);
+
+
+-- Historique des changements de statut d'un passage (qui, quand, de quoi vers quoi)
+CREATE TABLE order_status_history (
+    id          INTEGER PRIMARY KEY,
+    order_id    INTEGER NOT NULL REFERENCES orders (id),
+    from_status TEXT    NULL,                 -- NULL : création du passage
+    to_status   TEXT    NOT NULL,
+    user_id     INTEGER NOT NULL REFERENCES users (id),
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX ix_status_history_order ON order_status_history (order_id, created_at);

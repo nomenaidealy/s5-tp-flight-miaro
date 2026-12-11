@@ -110,6 +110,8 @@ class OrderModel
             );
             $stmt->execute([$customerId, $createdBy, $visitDate]);
             $orderId = (int) $this->db->lastInsertId();
+                       
+            $this->recordStatus($orderId, null, 'open', $createdBy);
 
             foreach ($lines as $line) {
                 $this->insertLine($orderId, (int) $line['product_id'], (int) $line['quantity']);
@@ -159,12 +161,66 @@ class OrderModel
         }
     }
 
-    public function setStatus(int $orderId, string $status): void
+        /**
+     * Change le statut et l'inscrit dans l'historique, dans une seule transaction.
+     * Renvoie false (sans rien écrire) si le passage n'existe pas ou si la transition est refusée.
+     */
+    public function setStatus(int $orderId, string $status, int $userId): bool
     {
-        $stmt = $this->db->prepare("UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ?");
-        $stmt->execute([$status, $orderId]);
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('SELECT status FROM orders WHERE id = ?');
+            $stmt->execute([$orderId]);
+            $from = $stmt->fetchColumn();
+
+            if ($from === false || !$this->canChange((string) $from, $status)) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // « AND status = ? » : si un autre envoi a changé le statut entre-temps, rien n'est modifié.
+            $stmt = $this->db->prepare(
+                "UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = ?"
+            );
+            $stmt->execute([$status, $orderId, $from]);
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $this->recordStatus($orderId, (string) $from, $status, $userId);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+
+        return true;
     }
 
+    /** Historique des statuts, du plus ancien au plus récent. */
+    public function history(int $orderId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT h.created_at, h.from_status, h.to_status, u.name AS user_name
+               FROM order_status_history h
+               JOIN users u ON u.id = h.user_id
+              WHERE h.order_id = ?
+              ORDER BY h.created_at, h.id'
+        );
+        $stmt->execute([$orderId]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    private function recordStatus(int $orderId, ?string $from, string $to, int $userId): void
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO order_status_history (order_id, from_status, to_status, user_id) VALUES (?, ?, ?, ?)'
+        );
+        $stmt->execute([$orderId, $from, $to, $userId]);
+    }
     public function canChange(string $from, string $to): bool
     {
         return in_array($to, self::TRANSITIONS[$from] ?? [], true);
