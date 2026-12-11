@@ -1,0 +1,100 @@
+{% extends 'layout.twig' %}
+{% import 'partials/pagination.twig' as pager %}
+
+{% block title %}Journal{% endblock %}
+
+{% block body %}
+{% set path = base_url ~ 'admin/journal' %}
+{% set filtered = filters.action or filters.user or filters.from or filters.to %}
+{% set targets = {customer: 'customers', product: 'products', order: 'orders'} %}
+{% set labels = {customer: 'Propriétaire', product: 'Acte', order: 'Passage', user: 'Compte'} %}
+
+<div class="page-head">
+    <div>
+        <h1>Journal</h1>
+        <p class="muted">Connexions, suppressions, restaurations et changements de droits. Aucun mot de passe n'y est enregistré.</p>
+    </div>
+</div>
+
+<div class="card">
+    <form method="get" action="{{ path }}" class="filters" role="search">
+        {% set more = (filters.action ? 1 : 0) + (filters.user ? 1 : 0) + (filters.from ? 1 : 0) + (filters.to ? 1 : 0) %}
+        <div class="filters-main">
+            <button type="button" class="btn-secondary filters-toggle" aria-controls="journal-filters" aria-expanded="{{ more > 0 ? 'true' : 'false' }}" data-filters-toggle>
+                Filtres{% if more > 0 %} <span class="count"><span class="sr-only">(</span>{{ more }}<span class="sr-only"> actif{{ more > 1 ? 's' : '' }})</span></span>{% endif %}
+            </button>
+        </div>
+        <div class="filters-more{{ more > 0 ? ' is-open' : '' }}" id="journal-filters">
+            <div class="field">
+                <label for="action">Action</label>
+                <select id="action" name="action">
+                    <option value="">Toutes</option>
+                    {% for key, label in actions %}
+                        <option value="{{ key }}" {{ filters.action == key ? 'selected' : '' }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="user">Utilisateur</label>
+                <select id="user" name="user">
+                    <option value="">Tous</option>
+                    {% for u in users %}
+                        <option value="{{ u.id }}" {{ filters.user == u.id ? 'selected' : '' }}>{{ u.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="from">Du</label>
+                <input type="date" id="from" name="from" value="{{ filters.from }}">
+            </div>
+            <div class="field">
+                <label for="to">Au</label>
+                <input type="date" id="to" name="to" value="{{ filters.to }}">
+            </div>
+            <div class="actions">
+                <button type="submit">Filtrer</button>
+                {% if filtered %}<a href="{{ path }}" class="btn btn-link">Effacer les filtres</a>{% endif %}
+            </div>
+        </div>
+    </form>
+
+    {% if result.items is empty %}
+        <div class="empty" role="status">
+            <h2>Aucune action ne correspond à ces critères.</h2>
+            {% if filtered %}<a href="{{ path }}" class="btn btn-secondary">Effacer les filtres</a>{% endif %}
+        </div>
+    {% else %}
+        <p class="result-meta" role="status"><span><strong>{{ result.total }}</strong> action{{ result.total > 1 ? 's' : '' }}</span></p>
+
+        <table class="table table-stack">
+            <thead>
+                <tr><th>Date</th><th>Action</th><th>Utilisateur</th><th>Cible</th><th>Détail</th><th>Adresse IP</th></tr>
+            </thead>
+            <tbody>
+                {% for e in result.items %}
+                <tr>
+                    {# created_at est en UTC : « UTC » permet à Twig de l'afficher à l'heure locale #}
+                    <td class="cell-title nowrap">{{ (e.created_at ~ ' UTC')|date('d/m/Y H:i') }}</td>
+                    <td data-label="Action">
+                        <span class="badge {{ e.action == 'login.failed' ? 'badge-cancelled' : 'badge-open' }}">{{ actions[e.action] ?? e.action }}</span>
+                    </td>
+                    <td data-label="Utilisateur">{{ e.user_name ?? 'Visiteur' }}</td>
+                    <td data-label="Cible">
+                        {% set label = labels[e.target_type] ?? e.target_type %}
+                        {% if e.target_type in targets|keys and e.target_id %}
+                            <a href="{{ base_url }}{{ targets[e.target_type] }}/{{ e.target_id }}">{{ label }} n° {{ e.target_id }}</a>
+                        {% elseif e.target_type %}
+                            {{ label }}{% if e.target_id %} n° {{ e.target_id }}{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td data-label="Détail">{{ e.details ?? '—' }}</td>
+                    <td data-label="Adresse IP" class="nowrap">{{ e.ip ?? '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {{ pager.nav(result, path, query) }}
+    {% endif %}
+</div>
+{% endblock %}
