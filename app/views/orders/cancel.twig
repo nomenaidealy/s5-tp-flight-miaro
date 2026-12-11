@@ -1,8 +1,15 @@
 {% extends 'layout.twig' %}
+{% import 'partials/breadcrumb.twig' as bc %}
 
 {% block title %}Annuler le passage{% endblock %}
 
 {% block body %}
+{{ bc.trail([
+    {label: 'Passages', url: 'orders'},
+    {label: 'Passage n° ' ~ order.id, url: 'orders/' ~ order.id},
+    {label: 'Annuler'}
+]) }}
+
 <div class="card">
     <h1>Annuler le passage n° {{ order.id }} ?</h1>
     <p>Propriétaire : {{ order.customer_name }} · Total : {{ order.total|number_format(0, ',', ' ') }} Ar</p>

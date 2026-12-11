@@ -51,7 +51,7 @@ class ProfileController
     {
         $input = $this->app->request()->data;
         if (!$this->hasValidCsrf($input)) {
-            $this->app->halt(400, 'Requête invalide');
+            $this->app->badRequest();
             return;
         }
 
@@ -92,7 +92,7 @@ class ProfileController
     {
         $input = $this->app->request()->data;
         if (!$this->hasValidCsrf($input)) {
-            $this->app->halt(400, 'Requête invalide');
+            $this->app->badRequest();
             return;
         }
 

@@ -1,8 +1,14 @@
 {% extends 'layout.twig' %}
+{% import 'partials/breadcrumb.twig' as bc %}
 
 {% block title %}{{ customer.last_name }} {{ customer.first_name }}{% endblock %}
 
 {% block body %}
+    {{ bc.trail([
+        {label: 'Propriétaires', url: 'customers'},
+        {label: customer.last_name ~ (customer.first_name ? ' ' ~ customer.first_name : '')}
+    ]) }}
+
     <div class="card">
         <h1>{{ customer.last_name }} {{ customer.first_name }}</h1>
         <p>Téléphone : {{ customer.phone }}</p>

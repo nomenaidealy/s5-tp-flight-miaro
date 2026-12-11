@@ -1,8 +1,15 @@
 {% extends 'layout.twig' %}
+{% import 'partials/breadcrumb.twig' as bc %}
 
 {% block title %}Supprimer {{ customer.last_name }}{% endblock %}
 
 {% block body %}
+    {{ bc.trail([
+        {label: 'Propriétaires', url: 'customers'},
+        {label: customer.last_name ~ ' ' ~ customer.first_name, url: 'customers/' ~ customer.id},
+        {label: 'Supprimer'}
+    ]) }}
+
     <div class="card">
         <h1>Supprimer {{ customer.last_name }} {{ customer.first_name }} ?</h1>
 
@@ -21,7 +28,7 @@
 
         <form method="post" action="{{ base_url }}customers/{{ customer.id }}/delete">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="btn-danger">Confirmer la suppression</button>
+            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
             <a href="{{ base_url }}customers/{{ customer.id }}" class="btn btn-secondary">Annuler</a>
         </form>
     </div>

@@ -1,8 +1,15 @@
 {% extends 'layout.twig' %}
+{% import 'partials/breadcrumb.twig' as bc %}
 
 {% block title %}Supprimer {{ product.name }}{% endblock %}
 
 {% block body %}
+{{ bc.trail([
+    {label: 'Catalogue', url: 'products'},
+    {label: product.name, url: 'products/' ~ product.id},
+    {label: 'Supprimer'}
+]) }}
+
 <div class="card">
     <h1>Supprimer « {{ product.name }} » ?</h1>
     <p>Le produit ne sera plus proposé ; les factures existantes le gardent.</p>

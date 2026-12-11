@@ -1,8 +1,14 @@
 {% extends 'layout.twig' %}
+{% import 'partials/breadcrumb.twig' as bc %}
 
 {% block title %}{{ product.name }}{% endblock %}
 
 {% block body %}
+{{ bc.trail([
+    {label: 'Catalogue', url: 'products'},
+    {label: product.name}
+]) }}
+
 <div class="card">
     <h1>{{ product.name }}</h1>
     <p>Catégorie : {{ product.category_name }}</p>
