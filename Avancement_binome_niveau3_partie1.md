@@ -37,12 +37,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | termine | 11/12/2026 |
-| 2 | Vérification de l'adresse e-mail | terminé | 11/12/2026 |
-| 3 | Journal des actions sensibles | terminé | 11/12/2026 |
-| 4 | Historique des changements de statut des commandes | terminé | 11/12/2026  |
+| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
+| 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
+| 4 | Historique des changements de statut des commandes | Terminé | 11/12/2026  |
 | 5 | Tests de sécurité de la partie 126 | Termné | 11/12/2026 |
-| 6 | Jalon de la partie 1 | terminé | 11/12/20 |
+| 6 | Jalon de la partie 1 | Terminé | 11/12/20 |
 
 ---
 
@@ -50,13 +50,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU2 |
-| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU2 |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU2 |
-| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU2 |
-| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU2 |
-| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU2 |
-| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU2 |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 2 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU 2 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU 2 |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 2 |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 2 |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 2 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 2 |
 
 **Choix à justifier :**
 
@@ -76,12 +76,12 @@ L'usage unique (colonne `used_at`, et toute nouvelle demande invalide les ancien
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ET 1|
-| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU1 |
-| Renvoi possible du lien | [x] | 11/12/2026 | ETU1 |
-| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU1 |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU1 |
-| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU1 |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU   1|
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU 1 |
+| Renvoi possible du lien | [x] | 11/12/2026 | ETU 1 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
@@ -93,19 +93,27 @@ L'usage unique (colonne `used_at`, et toute nouvelle demande invalide les ancien
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | ETU1 |
-| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU1 |
-| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | ETU1 |
-| Changements de rôle enregistrés | [x] | 11/12/2026 | ETU1 |
-| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | ETU1 |
-| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | ETU1 |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | ETU1 |
+| Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | ETU 1 |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU 1 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | ETU 1 |
+| Changements de rôle enregistrés | [x] | 11/12/2026 | ETU 1 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | ETU 1 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | ETU 1 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | ETU 1 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `login.failed` (connexion échouée) | Repérer une attaque par essais de mots de passe ; l'adresse saisie et l'IP sont notées, jamais le mot de passe |
+| `login.success` (connexion) | Savoir qui était connecté au moment d'un incident |
+| `customer.delete`, `product.delete` (suppression logique) | Retrouver qui a retiré une fiche, même si elle reste restaurable |
+| `trash.purge` (suppression définitive) | Action irréversible : il faut pouvoir dire qui l'a faite |
+| `trash.restore` (restauration) | Expliquer la réapparition d'une fiche supprimée |
+| `user.access` (rôle ou activation modifiés) | Un changement de droits est la cible principale d'une prise de contrôle ; on garde l'avant et l'après |
+| `order.cancel` (passage annulé) | Une annulation modifie la facturation |
+| `password.reset`, `password.change` | Détecter un changement de mot de passe que le titulaire n'a pas fait |
+| `email.verify` (adresse vérifiée) | Tracer le changement de l'adresse qui sert à récupérer le compte |
 
 ---
 
@@ -113,9 +121,9 @@ L'usage unique (colonne `used_at`, et toute nouvelle demande invalide les ancien
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | ETU2 |
-| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026 | ETU2 |
-| Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026 | ETU2 |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | ETU 2 |
+| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026 | ETU 2 |
+| Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026 | ETU 2 |
 | Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026| ETU 2 |
 
 **Transitions autorisées (à compléter) :**
@@ -144,7 +152,6 @@ L'usage unique (colonne `used_at`, et toute nouvelle demande invalide les ancien
 | Changement de statut non autorisé par un utilisateur | Refus | Conforme : POST forgé `status=cancelled` par un user donne 403, sans ligne d'historique ; POST sur le passage d'un autre auteur donne 403 ; transition interdite (payé vers validé) donne « Changement de statut impossible », sans ligne d'historique |
 
 **Autres tests réalisés :** jeton modifié dans l'adresse, refusé (« Ce lien n'est plus valide ») ; formulaire envoyé sans jeton CSRF, refusé (400) ; mots de passe différents ou de moins de 8 caractères, erreur affichée et jeton non consommé ; en base, seul le hachage SHA-256 du jeton est stocké (valeur différente du lien).
-**Autres tests réalisés :** …
 
 ---
 
@@ -165,11 +172,12 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2 | Claude | Diagnostic d'une erreur 500 sur `/register` (PHP 8.5, Dice) | Page rouvert après la correction | `Mailer` créé dans `services.php` au lieu d'une règle Dice |
+| 5 | Claude | Liste des tests de sécurité et commandes pour les faire | Chaque test refait à la main | Résultats remplacés par ceux observés |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Pour la vérification d'e-mail, Claude a proposé de laisser se connecter un compte non vérifié et de le bloquer par un middleware sur une page « Vérifiez votre adresse ». En relisant `AuthController`, on a vu qu'un nouveau compte ne peut de toute façon pas se connecter avant l'activation par l'administrateur : le middleware ne servait à rien. On a remplacé cette idée par un refus de connexion tant que l'adresse n'est pas vérifiée.
 
 ---
 
@@ -179,23 +187,24 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/26 | 1h | Etape 1 à 5 | … | … |
 
 ---
 
 ## Répartition du travail pour la partie 1
 | Membre | Principales contributions |
 |---|---|
-| Membre 1  | **Journal des actions sensibles** : table `audit_log`, `AuditLogModel`, service `AuditLog::record()` et ses tests ; journalisation des connexions (réussies et échouées), suppressions, purges et restaurations de la corbeille, changements de droits et de mot de passe ; écran « Journal » réservé à l'administrateur (`/admin/journal`). **Vérification de l'adresse e-mail à l'inscription** : modèle, écrans et routes de vérification, intégration au processus d'inscription (avec le `Mailer` partagé). |
-| Membre 2  | **Envoi d'e-mails simulé** : classe `Mailer` (écriture dans `app/log/mail.log`), règle Dice dans `services.php`, test `MailerTest`. **Mot de passe oublié** : tables `password_resets` et `password_reset_requests`, `PasswordResetModel` (jeton aléatoire haché en SHA-256, validité 30 min, usage unique, limite de 3 demandes par adresse et 10 par IP par heure) et ses 6 tests, `PasswordResetController`, pages `forgot` et `reset`, lien « Mot de passe oublié ? » sur la connexion, message identique que le compte existe ou non. **Historique des statuts des passages** : table `order_status_history`, `OrderModel::setStatus()` transactionnel avec contrôle des transitions, `history()`, données de démonstration cohérentes et tests ; section « Historique » sur la fiche du passage ; appel à `AuditLog` pour `order.cancel`. Tests de sécurité de l'étape 5 et section « E-mails » du README. |
+| Membre 1  | **Journal des actions sensibles** : table `audit_log`, `AuditLogModel`, service `AuditLog::record()` et ses tests ; journalisation des connexions (réussies et échouées), suppressions, purges et restaurations de la corbeille, changements de droits et de mot de passe ; écran « Journal » réservé à l'administrateur (`/admin/journal`). **Vérification de l'adresse e-mail à l'inscription** : modèle, écrans et routes de vérification, intégration au processus d'inscription (avec le `Mailer` partagé).
+ **Corrections** : changement de mot de passe du profil, journalisation de `password.change` et `password.reset`, compatibilité PHP 8.5 du `Mailer`. **Tests de sécurité de l'étape 5.** |
+| Membre 2  | **Envoi d'e-mails simulé** : classe `Mailer` (écriture dans `app/log/mail.log`), classe Mailer, test `MailerTest`. **Mot de passe oublié** : tables `password_resets` et `password_reset_requests`, `PasswordResetModel` (jeton aléatoire haché en SHA-256, validité 30 min, usage unique, limite de 3 demandes par adresse et 10 par IP par heure) et ses 6 tests, `PasswordResetController`, pages `forgot` et `reset`, lien « Mot de passe oublié ? » sur la connexion, message identique que le compte existe ou non. **Historique des statuts des passages** : table `order_status_history`, `OrderModel::setStatus()` transactionnel avec contrôle des transitions, `history()`, données de démonstration cohérentes et tests ; section « Historique » sur la fiche du passage ; appel à `AuditLog` pour `order.cancel`. Tests de sécurité de l'étape 5 et section « E-mails » du README. |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** Audit logger, mot de passe oublié et vérification d'email
 
-**Difficultés principales :** …
+**Difficultés principales :** Heure SQLite UTC; erreur seulement en PHP 8.5
 
 **Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
 
