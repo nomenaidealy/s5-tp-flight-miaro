@@ -65,6 +65,14 @@ class AuthController
             return;
         }
 
+        // Adresse jamais confirmée
+        if ($user['email_verified_at'] === null) {
+            $this->audit->record('login.failed', 'user', (int) $user['id'], 'Adresse non vérifiée');
+            $this->app->response()->status(403);
+            $this->renderLogin($email, $next, "Votre adresse e-mail n'est pas encore confirmée : cliquez sur le lien reçu par e-mail.", true);
+            return;
+        }
+
         // Compte non activé
         if ((int) $user['is_active'] !== 1 || $user['role'] === null) {
             $this->audit->record('login.failed', 'user', (int) $user['id'], 'Compte non activé');
@@ -92,12 +100,13 @@ class AuthController
         $this->app->redirect('/login');
     }
 
-    private function renderLogin(string $email, string $next, ?string $error): void
+    private function renderLogin(string $email, string $next, ?string $error, bool $unverified = false): void
     {
         $this->app->render('auth/login', [
-            'email' => $email,
-            'next'  => $next,
-            'error' => $error,
+            'email'      => $email,
+            'next'       => $next,
+            'error'      => $error,
+            'unverified' => $unverified,
         ]);
     }
 

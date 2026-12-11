@@ -47,7 +47,7 @@ class UserModel
     public function all(): array
     {
         $stmt = $this->db->prepare(
-            'SELECT id, name, email, role, is_active, created_at
+            'SELECT id, name, email, role, is_active, created_at, email_verified_at
                FROM users
               ORDER BY created_at DESC, id DESC'
         );

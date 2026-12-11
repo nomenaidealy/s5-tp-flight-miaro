@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\UserModel;
 use App\Utils\Auth;
 use App\Utils\Csrf;
+use App\Utils\EmailVerifier;
 use App\Utils\Flash;
 use App\Validation\RegisterValidator;
 use flight\Engine;
@@ -21,6 +22,7 @@ class RegisterController
     private RegisterValidator $validator;
     private Csrf $csrf;
     private Flash $flash;
+    private EmailVerifier $verifier;
 
     public function __construct(
         Engine $app,
@@ -28,7 +30,8 @@ class RegisterController
         UserModel $users,
         RegisterValidator $validator,
         Csrf $csrf,
-        Flash $flash
+        Flash $flash,
+        EmailVerifier $verifier
     ) {
         $this->app       = $app;
         $this->auth      = $auth;
@@ -36,6 +39,7 @@ class RegisterController
         $this->validator = $validator;
         $this->csrf      = $csrf;
         $this->flash     = $flash;
+        $this->verifier  = $verifier;
     }
 
     public function show(): void
@@ -85,15 +89,17 @@ class RegisterController
             return;
         }
 
-        $this->users->create(
+        $id = $this->users->create(
             $data['name'],
             $data['email'],
             password_hash((string) ($input['password'] ?? ''), PASSWORD_DEFAULT)
         );
+        $this->verifier->send($id, $data['email']);
 
         $this->flash->add(
             'success',
-            'Compte créé. Un administrateur doit l\'activer avant votre première connexion.'
+            'Compte créé. Confirmez votre adresse avec le lien envoyé à ' . $data['email']
+            . ', puis un administrateur activera votre compte.'
         );
         $this->app->redirect('/login');
     }

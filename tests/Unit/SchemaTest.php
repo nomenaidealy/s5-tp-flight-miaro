@@ -48,11 +48,16 @@ class SchemaTest extends TestCase
         $this->assertSame([
             'animal_owners',
             'animals',
+            'audit_log',
             'categories',
             'consultations',
             'customers',
+            'email_verifications',
             'order_lines',
+            'order_status_history',
             'orders',
+            'password_reset_requests',
+            'password_resets',
             'products',
             'users',
         ], $tables);
