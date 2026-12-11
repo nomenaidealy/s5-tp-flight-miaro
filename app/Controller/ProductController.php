@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\ProductModel;
+use App\Utils\AuditLog;
 use App\Utils\Csrf;
 use App\Utils\Flash;
 use App\Utils\FormToken;
@@ -22,6 +23,7 @@ class ProductController
     private Flash $flash;
     private FormToken $formToken;
     private ProductValidator $validator;
+    private AuditLog $audit;
 
     /**
      * @param Engine<object> $app
@@ -32,7 +34,8 @@ class ProductController
         Csrf $csrf,
         Flash $flash,
         FormToken $formToken,
-        ProductValidator $validator
+        ProductValidator $validator,
+        AuditLog $audit
     ) {
         $this->app       = $app;
         $this->products  = $products;
@@ -40,6 +43,7 @@ class ProductController
         $this->flash     = $flash;
         $this->formToken = $formToken;
         $this->validator = $validator;
+        $this->audit     = $audit;
     }
 
     public function index(): void
@@ -225,6 +229,7 @@ class ProductController
             return;
         }
         $this->products->softDelete($id);
+        $this->audit->record('product.delete', 'product', $id);
         $this->flash->add('success', 'Produit supprimé.');
         $this->app->redirect('/products');
     }

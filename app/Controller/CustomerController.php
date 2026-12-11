@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\CustomerModel;
+use App\Utils\AuditLog;
 use App\Utils\Csrf;
 use App\Utils\Flash;
 use App\Utils\FormToken;
@@ -21,8 +22,9 @@ class CustomerController
     private Flash $flash;
     private FormToken $formToken;
     private CustomerValidator $validator;
+    private AuditLog $audit;
 
-    public function __construct(Engine $app, CustomerModel $customers, Csrf $csrf, Flash $flash, FormToken $formToken, CustomerValidator $validator)
+    public function __construct(Engine $app, CustomerModel $customers, Csrf $csrf, Flash $flash, FormToken $formToken, CustomerValidator $validator, AuditLog $audit)
     {
         $this->app       = $app;
         $this->customers = $customers;
@@ -30,6 +32,7 @@ class CustomerController
         $this->flash     = $flash;
         $this->formToken = $formToken;
         $this->validator = $validator;
+        $this->audit     = $audit;
     }
 
     public function index(): void
@@ -106,6 +109,7 @@ class CustomerController
         }
 
         $this->customers->softDelete($id);
+        $this->audit->record('customer.delete', 'customer', $id);
         $this->flash->add('success', 'Propriétaire supprimé.');
         $this->app->redirect('/customers');
     }
