@@ -26,6 +26,7 @@ use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use flight\Session;
 use Tracy\Debugger;
+use Tracy\ILogger;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFunction;
@@ -100,6 +101,15 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
 
 $app->map('notFound', function () use ($app, $twig) {
     $app->response()->clearBody()->status(404)->write($twig->render('errors/404.twig'))->send();
+});
+
+$app->map('error', function (\Throwable $e) use ($app, $twig){
+    Debugger::log($e, ILogger::EXCEPTION);
+    $app->response()->clearBody()->status(400)->write($twig->render('errors/400.twig'))->send();
+});
+
+$app->map('badRequest', function () use ($app, $twig){
+    $app->halt(400, $twig->render('errors/500.twig'));
 });
 
 // ---------------------------------------------------------------------------
