@@ -1,0 +1,105 @@
+{% macro bars(points, unit) %}
+    {% set width = 720 %}
+    {% set left = 16 %}
+    {% set top = 24 %}
+    {% set plot = 176 %} 
+    {% set count = points|length %}
+    {% set amounts = points|map(p => p.amount) %}
+    {% set max = max(amounts|merge([1])) %}
+    {% set slot = (width - 2 * left) / max(count, 1) %}
+    {% set barWidth = slot * 0.7 %}
+    {% set every = (count / 15)|round(0, 'ceil') %}
+
+    {% set label = unit == 'month' ? 'm/Y' : 'd/m' %}
+    {% set best = points|filter(p => p.amount == max)|first %}
+    {% set first = points|first %}
+    {% set last = points|last %}
+    {% macro fmt(period, unit) %}{{ (unit == 'month' ? period ~ '-01' : period)|date(unit == 'month' ? 'm/Y' : 'd/m') }}{% endmacro %}
+
+    <figure class="chart">
+        <svg
+            viewBox="0 0 {{ width }} 240"
+            role="img"
+            aria-label="Chiffre d'affaires payé du {{ _self.fmt(first.period, unit) }} au {{ _self.fmt(last.period, unit) }}{% if best %}, maximum {{ max|number_format(0, ',', ' ') }} Ar le {{ _self.fmt(best.period, unit) }}{% else %}, aucune recette{% endif %}"
+        >
+            {# Repère du maximum #}
+            <line class="chart-grid" x1="{{ left }}" y1="{{ top }}" x2="{{ width - left }}" y2="{{ top }}"></line>
+            <text class="chart-label" x="{{ left }}" y="{{ top - 8 }}">{{ best ? max|number_format(0, ',', ' ') ~ ' Ar' : '0 Ar' }}</text>
+            {# Axe horizontal #}
+            <line class="chart-axis" x1="{{ left }}" y1="{{ top + plot }}" x2="{{ width - left }}" y2="{{ top + plot }}"></line>
+
+            {% for p in points %}
+                {% set h = p.amount / max * plot %}
+                {% set x = left + loop.index0 * slot + (slot - barWidth) / 2 %}
+                <rect class="chart-bar" x="{{ x|round(1) }}" y="{{ (top + plot - h)|round(1) }}" width="{{ barWidth|round(1) }}" height="{{ h|round(1) }}">
+                    <title>{{ _self.fmt(p.period, unit) }} : {{ p.amount|number_format(0, ',', ' ') }} Ar</title>
+                </rect>
+                {% if loop.index0 % every == 0 %}
+                    <text class="chart-label" x="{{ (x + barWidth / 2)|round(1) }}" y="{{ top + plot + 18 }}" text-anchor="middle">{{ _self.fmt(p.period, unit) }}</text>
+                {% endif %}
+            {% endfor %}
+        </svg>
+
+        <details>
+            <summary>Voir les valeurs</summary>
+            <table class="table">
+                <thead><tr><th>{{ unit == 'month' ? 'Mois' : 'Jour' }}</th><th>Chiffre d'affaires payé</th></tr></thead>
+                <tbody>
+                    {% for p in points %}
+                        <tr><td>{{ _self.fmt(p.period, unit) }}</td><td>{{ p.amount|number_format(0, ',', ' ') }} Ar</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </details>
+    </figure>
+{% endmacro %}
+
+{% macro categories(rows) %}
+    {% set width = 720 %}
+    {% set labelWidth = 150 %}
+    {% set valueWidth = 120 %}
+    {% set rowHeight = 36 %}
+    {% set barHeight = 22 %}
+    {% set plot = width - labelWidth - valueWidth %}
+    {% set max = max(rows|map(r => r.amount)|merge([1])) %}
+    {% set total = rows|reduce((sum, r) => sum + r.amount, 0) %}
+    {% set height = rows|length * rowHeight + 8 %}
+    {% set top = rows|first %}
+
+    <figure class="chart">
+        <svg
+            viewBox="0 0 {{ width }} {{ height }}"
+            role="img"
+            aria-label="Chiffre d'affaires payé par catégorie{% if total > 0 %} : {{ top.category }} en tête avec {{ top.amount|number_format(0, ',', ' ') }} Ar{% else %}, aucune recette{% endif %}"
+        >
+            {% for r in rows %}
+                {% set y = 4 + loop.index0 * rowHeight %}
+                {% set w = r.amount / max * plot %}
+                <text class="chart-label chart-label-category" x="{{ labelWidth - 12 }}" y="{{ y + barHeight / 2 + 4 }}" text-anchor="end">{{ r.category }}</text>
+                <rect class="chart-bar" x="{{ labelWidth }}" y="{{ y }}" width="{{ w|round(1) }}" height="{{ barHeight }}">
+                    <title>{{ r.category }} : {{ r.amount|number_format(0, ',', ' ') }} Ar</title>
+                </rect>
+                <text class="chart-label" x="{{ (labelWidth + w + 8)|round(1) }}" y="{{ y + barHeight / 2 + 4 }}">
+                    {{- r.amount|number_format(0, ',', ' ') }} Ar{% if total > 0 %} · {{ (r.amount / total * 100)|round }} %{% endif -%}
+                </text>
+            {% endfor %}
+        </svg>
+
+        <details>
+            <summary>Voir les valeurs</summary>
+            <table class="table">
+                <thead><tr><th>Catégorie</th><th>Chiffre d'affaires payé</th><th>Part</th></tr></thead>
+                <tbody>
+                    {% for r in rows %}
+                        <tr>
+                            <td>{{ r.category }}</td>
+                            <td>{{ r.amount|number_format(0, ',', ' ') }} Ar</td>
+                            <td>{{ total > 0 ? (r.amount / total * 100)|round ~ ' %' : '—' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot><tr><th>Total</th><th>{{ total|number_format(0, ',', ' ') }} Ar</th><th></th></tr></tfoot>
+            </table>
+        </details>
+    </figure>
+{% endmacro %}

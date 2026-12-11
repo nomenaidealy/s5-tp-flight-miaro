@@ -18,6 +18,7 @@ use App\Controller\HomeController;
 use App\Controller\RegisterController;
 use App\Controller\TrashController;
 use App\Middleware\RoleMiddleware;
+use App\Controller\DashboardController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\Auth;
 use flight\net\Router;
@@ -31,6 +32,7 @@ $logged  = new RoleMiddleware($app, $auth, $twigEnv);
 
 $router->group('', function (Router $router) use ($staff, $manager, $admin, $logged) {
     $router->get('/', [HomeController::class, 'index']);
+    $router->get('/dashboard', [DashboardController::class, 'index'])->addMiddleware($staff);
 
     // Authentification
     $router->get('/register', [RegisterController::class, 'show']);

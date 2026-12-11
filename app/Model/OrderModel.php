@@ -56,31 +56,7 @@ class OrderModel
 
     public function search(array $filters, string $orderBy, int $page, int $perPage = 20): array
     {
-        $where  = [];
-        $params = [];
-
-        if ($filters['q'] !== '') {
-            $where[]  = "(customer_name LIKE ? ESCAPE '\\' OR CAST(id AS TEXT) = ?)";
-            $params[] = ListParams::like($filters['q']);
-            $params[] = $filters['q'];
-        }
-        if ($filters['status'] !== '') {
-            $where[]  = 'status = ?';
-            $params[] = $filters['status'];
-        }
-
-        [$from, $to] = [$filters['from'], $filters['to']];
-        if ($from !== '' && $to !== '' && $from > $to) {
-            [$from, $to] = [$to, $from];
-        }
-        if ($from !== '') {
-            $where[]  = 'visit_date >= ?';
-            $params[] = $from;
-        }
-        if ($to !== '') {
-            $where[]  = 'visit_date <= ?';
-            $params[] = $to;
-        }
+        [$where, $params] = $this->where($filters);
 
         return Paginator::paginate(
             $this->db,
@@ -228,5 +204,95 @@ class OrderModel
               WHERE id = ? AND order_id = ?'
         );
         $stmt->execute([$quantity, $productId, $productId, $productId, $lineId, $orderId]);
+    }
+
+    public function totals(array $filters): array
+    {
+        [$where, $params] = $this->where($filters);
+
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) AS count, COALESCE(SUM(total), 0) AS amount
+               FROM (' . self::SELECT . ') AS t'
+                . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where))
+        );
+        $stmt->execute($params);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return ['count' => (int) $row['count'], 'amount' => (int) $row['amount']];
+    }
+
+    public function revenueByPeriod(string $from, string $to, string $unit): array
+    {
+        $key = $unit === 'month' ? 'substr(o.visit_date, 1, 7)' : 'o.visit_date';
+
+        $stmt = $this->db->prepare(
+            "SELECT $key AS period, SUM(l.quantity * l.unit_price) AS amount
+               FROM orders o
+               JOIN order_lines l ON l.order_id = o.id
+              WHERE o.status = 'paid' AND o.visit_date BETWEEN ? AND ?
+              GROUP BY period"
+        );
+        $stmt->execute([$from, $to]);
+        $amounts = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+
+        $format = $unit === 'month' ? 'Y-m' : 'Y-m-d';
+        $start  = new \DateTimeImmutable($unit === 'month' ? substr($from, 0, 7) . '-01' : $from);
+        $end    = new \DateTimeImmutable($to . ' +1 day');
+        $step   = new \DateInterval($unit === 'month' ? 'P1M' : 'P1D');
+
+        $points = [];
+        foreach (new \DatePeriod($start, $step, $end) as $date) {
+            $label    = $date->format($format);
+            $points[] = ['period' => $label, 'amount' => (int) ($amounts[$label] ?? 0)];
+        }
+
+        return $points;
+    }
+
+    public function revenueByCategory(string $from, string $to): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT c.name AS category, COALESCE(SUM(l.quantity * l.unit_price), 0) AS amount
+               FROM categories c
+               LEFT JOIN products p    ON p.category_id = c.id
+               LEFT JOIN order_lines l ON l.product_id = p.id
+                    AND l.order_id IN (SELECT id FROM orders WHERE status = 'paid' AND visit_date BETWEEN ? AND ?)
+              GROUP BY c.id, c.name
+              ORDER BY amount DESC, c.name"
+        );
+        $stmt->execute([$from, $to]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    private function where(array $filters): array
+    {
+        $where  = [];
+        $params = [];
+
+        if ($filters['q'] !== '') {
+            $where[]  = "(customer_name LIKE ? ESCAPE '\\' OR CAST(id AS TEXT) = ?)";
+            $params[] = ListParams::like($filters['q']);
+            $params[] = $filters['q'];
+        }
+        if ($filters['status'] !== '') {
+            $where[]  = 'status = ?';
+            $params[] = $filters['status'];
+        }
+
+        [$from, $to] = [$filters['from'], $filters['to']];
+        if ($from !== '' && $to !== '' && $from > $to) {
+            [$from, $to] = [$to, $from];
+        }
+        if ($from !== '') {
+            $where[]  = 'visit_date >= ?';
+            $params[] = $from;
+        }
+        if ($to !== '') {
+            $where[]  = 'visit_date <= ?';
+            $params[] = $to;
+        }
+
+        return [$where, $params];
     }
 }

@@ -153,4 +153,77 @@ class OrderModelTest extends TestCase
     {
         $this->assertSame(4, $this->model->search($this->filters(), 'id ASC', 99, 5)['page']);
     }
+
+    public function testTotalsMatchSearchCount(): void
+    {
+        $filters = $this->filters(['status' => 'paid']);
+
+        $totals = $this->model->totals($filters);
+        $search = $this->model->search($filters, 'id ASC', 1, 100);
+
+        $this->assertSame($search['total'], $totals['count']);
+    }
+
+    public function testTotalsAmountIsSumOfLines(): void
+    {
+        $search = $this->model->search($this->filters(['status' => 'paid']), 'id ASC', 1, 100);
+        $sum = array_sum(array_map(static fn (array $o): int => (int) $o['total'], $search['items']));
+
+        $this->assertSame($sum, $this->model->totals($this->filters(['status' => 'paid']))['amount']);
+    }
+
+    public function testRevenueByDayFillsEmptyDays(): void
+    {
+        $points = $this->model->revenueByPeriod('2030-01-01', '2030-01-07', 'day');
+
+        $this->assertCount(7, $points);
+        $this->assertSame(['period' => '2030-01-01', 'amount' => 0], $points[0]);
+    }
+
+    public function testRevenueByMonth(): void
+    {
+        $points = $this->model->revenueByPeriod('2026-01-15', '2026-12-10', 'month');
+
+        $this->assertCount(12, $points);
+        $this->assertSame('2026-01', $points[0]['period']);
+        $this->assertSame('2026-12', $points[11]['period']);
+    }
+
+    public function testChartSumEqualsPaidTotal(): void
+    {
+        $from = date('Y-m-d', strtotime('-60 days'));
+        $to   = date('Y-m-d');
+
+        $points = $this->model->revenueByPeriod($from, $to, 'day');
+        $paid   = $this->model->totals($this->filters(['status' => 'paid', 'from' => $from, 'to' => $to]));
+
+        $this->assertSame($paid['amount'], array_sum(array_column($points, 'amount')));
+    }
+
+    public function testCancelledOrdersAreNotRevenue(): void
+    {
+        $before = $this->model->totals($this->filters(['status' => 'paid']))['amount'];
+
+        $this->db->exec("UPDATE orders SET status = 'cancelled' WHERE id = (SELECT id FROM orders WHERE status = 'paid' LIMIT 1)");
+
+        $this->assertLessThan($before, $this->model->totals($this->filters(['status' => 'paid']))['amount']);
+    }
+
+    public function testRevenueByCategorySumEqualsPaidTotal(): void
+    {
+        $rows = $this->model->revenueByCategory('2025-01-01', '2026-12-31');
+        $paid = $this->model->totals($this->filters(['status' => 'paid', 'from' => '2025-01-01', 'to' => '2026-12-31']));
+
+        $this->assertCount(4, $rows);
+        $this->assertSame($paid['amount'], array_sum(array_column($rows, 'amount')));
+        $this->assertGreaterThanOrEqual($rows[1]['amount'], $rows[0]['amount']); // triées par montant décroissant
+    }
+
+    public function testRevenueByCategoryKeepsEmptyCategories(): void
+    {
+        $rows = $this->model->revenueByCategory('2030-01-01', '2030-01-31');
+
+        $this->assertCount(4, $rows);
+        $this->assertSame([0, 0, 0, 0], array_column($rows, 'amount'));
+    }
 }
