@@ -8,6 +8,7 @@
 {% block title %}Passages{% endblock %}
 
 {% block body %}
+{{ remember_list('orders') }}
     <div class="card">
         <h1>Passages</h1>
         <p><a class="btn" href="{{ base_url }}orders/new">Nouveau passage</a></p>

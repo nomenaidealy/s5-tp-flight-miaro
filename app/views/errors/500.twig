@@ -1,0 +1,14 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Erreur{% endblock %}
+
+{% block body %}
+<div class="card card-narrow card-center">
+    <h1>Erreur interne du serveur</h1>
+    <div class="flash flash-error" role="alert">
+        Le serveur n'a pas pu traiter votre demande. Veuillez réessayer plus tard.<br>
+        Si le problème persisite, contacter l'administrateur.
+    </div>
+    <p><a href="{{ base_url }}" class="btn">Retour à l'accueil</a></p>
+</div>
+{% endblock %}

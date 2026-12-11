@@ -1,0 +1,10 @@
+{% macro trail(items) %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol>
+            <li><a href="{{ base_url }}">Accueil</a></li>
+            {% for item in items %}
+                <li>{% if item.url is defined %}<a href="{{ base_url }}{{ item.url }}">{{ item.label }}</a>{% else %}<span aria-current="page">{{ item.label }}</span>{% endif %}</li>
+            {% endfor %}
+        </ol>
+    </nav>
+{% endmacro %}

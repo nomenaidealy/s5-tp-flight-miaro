@@ -42,8 +42,8 @@
 | 4 | Formulaires complets | Terminé | 08/12/26 |
 | 5 | Suppression logique et suppression définitive | Terminé | 08/12/26 |
 | 6 | Tableau de bord | Terminé | 10/12/26 |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 7 | Profil et paramètres | Terminé | 11/12/26 |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/26 |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -188,26 +188,26 @@ ORDER BY amount DESC, c.name
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** connecté en tant qu'utilisateur (Fanja), nous avons ajouté avec les outils du navigateur un champ `role=admin` au formulaire du profil. Le nom et l'e-mail sont enregistrés, mais le rôle reste « user » en base et `/admin/users` répond toujours 403 : le contrôleur ne lit que `name` et `email`, et la requête SQL ne contient pas la colonne `role`
 
 ---
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
 - [x] Retour arrière et rafraîchissement sans perte de contexte
 - [x] Message de succès et d'erreur après chaque action
 - [x] Indicateur de chargement ou retour visuel après une action
 - [x] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
+- [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Listes des visites, propriétaires et catalogue, fiche détails visite, propriétaire et offre 
 
 ---
 
@@ -276,9 +276,11 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 08/12/26 | … | Étapes 1 et 2 : catalogue, passages et lignes | Étapes 3 à 10 | Choix du stock ; erreurs 500 sur les refus 403 |
-| 08/12/26 | … | Étapes 3 et 4 : tri, filtres, pagination, formulaires | Étapes 5 à 10 | Conflit de fusion poussé par erreur |
-| 08/12/26 | … | Étape 5 : suppressions et corbeille | Étapes 6 à 10 | … |
+| 08/12/26 | 1h30 | Étapes 1 et 2 : catalogue, passages et lignes | Étapes 3 à 10 | Choix du stock ; erreurs 500 sur les refus 403 |
+| 08/12/26 | 1h30 | Étapes 3 et 4 : tri, filtres, pagination, formulaires | Étapes 5 à 10 | Conflit de fusion poussé par erreur |
+| 08/12/26 | 1h | Étape 5 : suppressions et corbeille | Étapes 6 à 10 | … |
+| 10/12/26 | 45 min | Étape 6 : dashboard | Étapes 6 à 10 | … |
+
 
 ---
 

@@ -1,8 +1,14 @@
 {% extends 'layout.twig' %}
+{% import 'partials/breadcrumb.twig' as bc %}
 
 {% block title %}{{ customer.last_name }} {{ customer.first_name }}{% endblock %}
 
 {% block body %}
+    {{ bc.trail([
+        {label: 'Propriétaires', url: list_url('customers')},
+        {label: customer.last_name ~ (customer.first_name ? ' ' ~ customer.first_name : '')}
+    ]) }}
+
     <div class="card">
         <h1>{{ customer.last_name }} {{ customer.first_name }}</h1>
         <p>Téléphone : {{ customer.phone }}</p>
@@ -16,7 +22,7 @@
             {% if current_user() and current_user().role == 'manager' %}
                 <a href="{{ base_url }}customers/{{ customer.id }}/delete" class="btn btn-danger">Supprimer</a>
             {% endif %}
-            <a href="{{ base_url }}customers">Retour à la liste</a>
+            <a href="{{ base_url }}{{ list_url('customers') }}">Retour à la liste</a>
         </p>
     </div>
 

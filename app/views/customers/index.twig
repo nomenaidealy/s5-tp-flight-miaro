@@ -4,6 +4,7 @@
 {% block title %}Propriétaires{% endblock %}
 
 {% block body %}
+{{ remember_list('customers') }}
 {% set query = {q: q, sort: sort, dir: dir} %}
 {% set path = base_url ~ 'customers' %}
 
