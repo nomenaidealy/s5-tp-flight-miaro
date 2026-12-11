@@ -56,7 +56,7 @@
     <h2>Brouillons</h2>
     <p><strong>{{ drafts.count }}</strong> passage{{ drafts.count > 1 ? 's' : '' }}
         · {{ drafts.amount|number_format(0, ',', ' ') }} Ar</p>
-    <a href="{{ base_url }}orders?{{ period|merge({status: 'open'})|url_encode }}">Voir la liste</a>
+    <a href="{{ base_url }}orders?{{ {from: 'now'|date('Y-m-d'), to: 'now'|date('Y-m-d'), exclude_cancelled: 1}|url_encode }}">Voir la liste</a>
 </div>
 
 <div class="card">
