@@ -12,7 +12,7 @@ DROP TABLE IF EXISTS customers;
 DROP TABLE IF EXISTS email_verifications;
 DROP TABLE IF EXISTS users;
 
-DROP TABLE IF EXISTS audit_lot;
+DROP TABLE IF EXISTS audit_log;
 
 CREATE TABLE users (
     id            INTEGER PRIMARY KEY,
@@ -182,6 +182,7 @@ CREATE TABLE audit_log (
 );
 CREATE INDEX ix_audit_log_created ON audit_log(created_at);
 CREATE INDEX ix_audit_log_action ON audit_log(action, created_at);
+CREATE INDEX ix_audit_log_user ON audit_log(user_id, created_at);
 
 CREATE TABLE email_verifications (
     id          INTEGER PRIMARY KEY,

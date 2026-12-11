@@ -13,6 +13,7 @@ use App\Controller\AdminUserController;
 use App\Controller\AuditController;
 use App\Controller\AuthController;
 use App\Controller\CustomerController;
+use App\Controller\EmailVerificationController;
 use App\Controller\ProductController;
 use App\Controller\OrderController;
 use App\Controller\HomeController;
@@ -52,6 +53,10 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
     $router->post('/forgot-password', [PasswordResetController::class, 'sendLink']);
     $router->get('/reset-password', [PasswordResetController::class, 'showReset']);
     $router->post('/reset-password', [PasswordResetController::class, 'reset']);
+    // Vérification de l'adresse e-mail (public : le lien est cliqué avant toute connexion)
+    $router->get('/verify-email', [EmailVerificationController::class, 'verify']);
+    $router->get('/verify-email/resend', [EmailVerificationController::class, 'showResend']);
+    $router->post('/verify-email/resend', [EmailVerificationController::class, 'resend']);
 
     // Propriétaires : réservé aux rôles user et manager
     $router->group('/customers', function (Router $router) use ($manager) {
