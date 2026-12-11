@@ -143,4 +143,52 @@ class CustomerModelTest extends TestCase
         $this->assertNotNull($this->model->find(25));
         $this->assertGreaterThan(0, $this->model->paginate('Ramanantsoa', 'last_name', 'asc', 1)['total']);
     }
+
+    public function testSuggestNeedsTwoCharacters(): void
+    {
+        $this->assertSame([], $this->model->suggest(''));
+        $this->assertSame([], $this->model->suggest(' r '));
+    }
+
+    public function testSuggestMatchesOwnerNameAndListsAnimals(): void
+    {
+        $rows = $this->model->suggest('Rakoto');
+        $this->assertNotEmpty($rows);
+        $this->assertLessThanOrEqual(8, count($rows));
+        foreach ($rows as $row) {
+            $this->assertIsInt($row['id']);
+            $this->assertStringContainsStringIgnoringCase('rakoto', $row['name'] . ' ' . $row['animals']);
+        }
+
+        $jean = array_values(array_filter($rows, static fn(array $r): bool => $r['phone'] === '0341122334'));
+        $this->assertCount(1, $jean);
+        $this->assertStringContainsString('Rex', $jean[0]['animals']);
+    }
+
+    public function testSuggestMatchesPhone(): void
+    {
+        $rows = $this->model->suggest('0341122334');
+        $this->assertCount(1, $rows);
+        $this->assertSame('0341122334', $rows[0]['phone']);
+    }
+
+    public function testSuggestMatchesAnimalName(): void
+    {
+        $rows = $this->model->suggest('Pitchou');
+        $this->assertCount(1, $rows);
+        $this->assertSame('0341122334', $rows[0]['phone']);
+    }
+
+    public function testSuggestTreatsWildcardsLiterally(): void
+    {
+        $this->assertSame([], $this->model->suggest('%%'));
+        $this->assertSame([], $this->model->suggest('__'));
+    }
+
+    public function testSuggestIgnoresDeletedCustomers(): void
+    {
+        $id = $this->model->suggest('0341122334')[0]['id'];
+        $this->model->softDelete($id);
+        $this->assertSame([], $this->model->suggest('0341122334'));
+    }
 }

@@ -141,6 +141,16 @@ $twig->addFunction(new TwigFunction('list_url', function (string $name) use ($se
     return str_starts_with($url, $name) ? $url : $name;
 }));
 
+// Chemin courant sans base_url ni query string, pour marquer l'onglet actif du menu
+$twig->addFunction(new TwigFunction('current_path', function () use ($app, $config): string {
+    $path = (string) parse_url((string) $app->request()->url, PHP_URL_PATH);
+    $base = rtrim((string) parse_url($config->baseUrl(), PHP_URL_PATH), '/');
+    if ($base !== '' && str_starts_with($path, $base)) {
+        $path = substr($path, strlen($base));
+    }
+    return trim($path, '/');
+}));
+
 $formToken = new FormToken($session);
 
 $twig->addGlobal('csrf_token', ($csrf->token()));

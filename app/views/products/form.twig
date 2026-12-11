@@ -2,7 +2,7 @@
 {% import 'partials/breadcrumb.twig' as bc %}
 
 {% set editing = product is not null %}
-{% set heading = editing ? 'Modifier ' ~ product.name : 'Nouveau produit' %}
+{% set heading = editing ? 'Modifier ' ~ product.name : 'Nouvel acte' %}
 
 {% block title %}{{ heading }}{% endblock %}
 
@@ -16,12 +16,13 @@
     {% else %}
         {{ bc.trail([
             {label: 'Catalogue', url: 'products'},
-            {label: 'Nouveau produit'}
+            {label: 'Nouvel acte'}
         ]) }}
     {% endif %}
 
-    <div class="card">
-        <h1>{{ heading }}</h1>
+    <h1>{{ heading }}</h1>
+
+    <div class="card card-medium">
 
         {% if errors is not empty %}
             <div class="flash flash-error" role="alert">Le formulaire contient des erreurs : corrigez les champs indiqués.</div>
@@ -36,7 +37,7 @@
             {% if not editing %}<input type="hidden" name="form_token" value="{{ form_token() }}">{% endif %}
 
             <div class="field{{ errors.name is defined ? ' field-error' : '' }}">
-                <label for="name">Nom <span aria-hidden="true">*</span></label>
+                <label for="name">Nom <span class="req" aria-hidden="true">*</span></label>
                 <input
                     type="text"
                     id="name"
@@ -52,7 +53,7 @@
             </div>
 
             <div class="field{{ errors.category_id is defined ? ' field-error' : '' }}">
-                <label for="category_id">Catégorie <span aria-hidden="true">*</span></label>
+                <label for="category_id">Catégorie <span class="req" aria-hidden="true">*</span></label>
                 <select
                     id="category_id"
                     name="category_id"
@@ -69,7 +70,7 @@
             </div>
 
             <div class="field{{ errors.unit_price is defined ? ' field-error' : '' }}">
-                <label for="unit_price">Prix (Ar) <span aria-hidden="true">*</span></label>
+                <label for="unit_price">Prix (Ar) <span class="req" aria-hidden="true">*</span></label>
                 <input
                     type="text"
                     inputmode="numeric"
@@ -85,18 +86,18 @@
                 {% if errors.unit_price is defined %}
                     <p class="error" id="unit_price-error">{{ errors.unit_price }}</p>
                 {% else %}
-                    <p class="muted" id="unit_price-hint">Nombre entier, sans espace ni virgule. Ex. 25000</p>
+                    <p class="hint" id="unit_price-hint">Nombre entier, sans espace ni virgule. Ex. 25000</p>
                 {% endif %}
             </div>
 
             <div class="field">
-                <label><input type="checkbox" name="is_active" value="1" {% if values.is_active ?? 1 %}checked{% endif %}> Actif (proposé à la facturation)</label>
+                <label class="check"><input type="checkbox" name="is_active" value="1" {% if values.is_active ?? 1 %}checked{% endif %}> Actif (proposé à la facturation)</label>
             </div>
 
-            <p>
+            <div class="form-actions">
                 <button type="submit">Enregistrer</button>
-                <a href="{{ base_url }}products{{ editing ? '/' ~ product.id : '' }}">Annuler</a>
-            </p>
+                <a href="{{ base_url }}products{{ editing ? '/' ~ product.id : '' }}" class="btn btn-link">Annuler</a>
+            </div>
         </form>
     </div>
 {% endblock %}

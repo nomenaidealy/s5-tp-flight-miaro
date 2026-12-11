@@ -1,48 +1,95 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{% block title %}Miaro{% endblock %}</title>
+        <meta name="theme-color" content="#2F7D6D">
+        <title>{% block title %}Miaro{% endblock %} · Miaro</title>
+        <link rel="icon" href="{{ base_url }}img/logo-mark.svg" type="image/svg+xml">
         <link rel="stylesheet" href="{{ base_url }}css/miaro.css">
         <script src="{{ base_url }}js/miaro.js" nonce="{{ csp_nonce }}" defer></script>
         <script src="{{ base_url }}js/live-search.js" nonce="{{ csp_nonce }}" defer></script>
         {% block head %}{% endblock %}
     </head>
     <body>
-        <header>
-            <a href="{{ base_url }}" class="brand">Miaro</a>
-            <nav>
-                <a href="{{ base_url }}">Accueil</a>
-                {% set me = current_user() %}
-                {% if me is null %}
-                    <a href="{{ base_url }}login">Se connecter</a>
-                    <a href="{{ base_url }}register">Créer un compte</a>
-                {% else %}
-                    {% if me.role in ['user', 'manager'] %}
-                        <a href="{{ base_url }}customers">Propriétaires</a>
-                        <a href="{{ base_url }}orders">Passages</a>
-                        <a href="{{ base_url }}products">Catalogue</a>
-                         <a href="{{ base_url }}dashboard">Tableau de bord</a>
-                         <a href="{{ base_url }}profile">{{ me.name }}</a> ({{ me.role }})
-                    {% endif %}
-                    {% if me.role == 'admin' %}
-                        <a href="{{ base_url }}admin/users">Comptes</a>
-                        <a href="{{ base_url }}admin/trash">Corbeille</a>
-                    {% endif %}
-                    <span class="muted">{{ me.name }} ({{ {user: 'Utilisateur', manager: 'Gestionnaire', admin: 'Administrateur'} [me.role] }})</span>
-                    <form method="post" action="{{ base_url }}logout" class="inline-form">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                        <button type="submit">Se déconnecter</button>
-                    </form>
-                {% endif %}
-            </nav>
+        <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+        {% set me = current_user() %}
+        {% set path = current_path() %}
+        {% set roles = {user: 'Utilisateur', manager: 'Gestionnaire', admin: 'Administrateur'} %}
+
+        {% if me is null %}
+            {% set links = [
+                {url: '', label: 'Accueil'},
+                {url: 'login', label: 'Se connecter'},
+            ] %}
+        {% elseif me.role == 'admin' %}
+            {% set links = [
+                {url: '', label: 'Accueil'},
+                {url: 'admin/users', label: 'Comptes'},
+                {url: 'admin/trash', label: 'Corbeille'},
+            ] %}
+        {% elseif me.role in ['user', 'manager'] %}
+            {% set links = [
+                {url: '', label: 'Accueil'},
+                {url: 'orders', label: 'Passages'},
+                {url: 'customers', label: 'Propriétaires'},
+                {url: 'products', label: 'Catalogue'},
+                {url: 'dashboard', label: 'Tableau de bord'},
+            ] %}
+        {% else %}
+            {% set links = [{url: '', label: 'Accueil'}] %}
+        {% endif %}
+
+        <header class="site-header">
+            <div class="site-header__inner">
+                <a href="{{ base_url }}" class="brand" aria-label="Miaro, accueil">
+                    <img src="{{ base_url }}img/logo.svg" alt="Miaro" width="101" height="36">
+                </a>
+
+                <button type="button" class="btn-secondary nav-toggle" aria-controls="site-nav" aria-expanded="false" data-nav-toggle>
+                    <span class="nav-toggle__bars" aria-hidden="true"></span>
+                    Menu
+                </button>
+
+                <nav class="site-nav" id="site-nav" aria-label="Navigation principale">
+                    <ul class="site-nav__links">
+                        {% for l in links %}
+                            {% set active = l.url == '' ? path == '' : (path == l.url or path starts with l.url ~ '/') %}
+                            <li><a href="{{ base_url }}{{ l.url }}"{% if active %} aria-current="page"{% endif %}>{{ l.label }}</a></li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="site-nav__user">
+                        {% if me is null %}
+                            <a href="{{ base_url }}register" class="btn">Créer un compte</a>
+                        {% else %}
+                            <a href="{{ base_url }}profile" class="user-chip" title="Mon profil">
+                                <span class="user-chip__avatar" aria-hidden="true">{{ me.name|first|upper }}</span>
+                                <span>{{ me.name }} <span class="sr-only">— </span>({{ roles[me.role] ?? 'Sans rôle' }})</span>
+                            </a>
+                            <form method="post" action="{{ base_url }}logout" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" class="btn-secondary">Se déconnecter</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </nav>
+            </div>
         </header>
-        <main>
+
+        <main id="contenu" tabindex="-1">
             {% for flash in flash_messages() %}
                 <div class="flash flash-{{ flash.type }}" role="status">{{ flash.message }}</div>
             {% endfor %}
             {% block body %}{% endblock %}
         </main>
+
+        <footer class="site-footer">
+            <div class="site-footer__inner">
+                <span><img src="{{ base_url }}img/logo-mark.svg" alt="" width="24" height="24">Miaro — clinique vétérinaire</span>
+                <span>Propriétaires, patients, passages et facturation</span>
+            </div>
+        </footer>
     </body>
 </html>

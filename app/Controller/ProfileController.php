@@ -49,7 +49,7 @@ class ProfileController
 
     public function updateInfo(): void
     {
-        $input = $this->app->request()->data;
+        $input = (array) $this->app->request()->data->getData();
         if (!$this->hasValidCsrf($input)) {
             $this->app->badRequest();
             return;
@@ -90,7 +90,7 @@ class ProfileController
 
     public function updatePassword(): void
     {
-        $input = $this->app->request()->data;
+        $input = (array) $this->app->request()->data->getData();
         if (!$this->hasValidCsrf($input)) {
             $this->app->badRequest();
             return;
@@ -144,9 +144,9 @@ class ProfileController
         ]);
     }
 
-    private function hasValidCsrf(array $input): bool
-    {
-        $token = $input['csrf_token'] ?? null;
-        return $this->csrf->check(is_string($token) ? $token : null);
-    }
+   private function hasValidCsrf($input): bool
+{
+    $token = $input['csrf_token'] ?? null;
+    return $this->csrf->check(is_string($token) ? $token : null);
+}
 }

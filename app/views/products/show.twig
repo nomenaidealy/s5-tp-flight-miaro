@@ -9,21 +9,25 @@
     {label: product.name}
 ]) }}
 
-<div class="card">
-    <h1>{{ product.name }}</h1>
-    <p>Catégorie : {{ product.category_name }}</p>
-    <p>Prix : {{ product.unit_price|number_format(0, ',', ' ') }} Ar</p>
-    <p>
-        Statut :
-        {% if product.is_active == 0 %}<span class="badge">Inactif</span>{% else %}Actif{% endif %}
-    </p>
+<h1>{{ product.name }}</h1>
 
-    <p>
-        {% if current_user() and current_user().role == 'manager' %}
-            <a class="btn" href="{{ base_url }}products/{{ product.id }}/edit">Modifier</a>
+<div class="card card-medium">
+    <dl class="details">
+        <dt>Catégorie</dt>
+        <dd>{{ product.category_name }}</dd>
+        <dt>Prix</dt>
+        <dd>{{ product.unit_price|number_format(0, ',', ' ') }} Ar</dd>
+        <dt>Statut</dt>
+        <dd>{% if product.is_active == 0 %}<span class="badge badge-inactive">Inactif</span>{% else %}<span class="badge badge-paid">Actif</span>{% endif %}</dd>
+    </dl>
+
+    {% if current_user() and current_user().role == 'manager' %}
+        <div class="actions">
+            <a class="btn btn-secondary" href="{{ base_url }}products/{{ product.id }}/edit">Modifier</a>
             <a class="btn btn-danger" href="{{ base_url }}products/{{ product.id }}/delete">Supprimer</a>
-        {% endif %}
-        <a href="{{ base_url }}{{ list_url('products') }}">Retour au catalogue</a>
-    </p>
+        </div>
+    {% endif %}
 </div>
+
+<p><a href="{{ base_url }}{{ list_url('products') }}">‹ Retour au catalogue</a></p>
 {% endblock %}

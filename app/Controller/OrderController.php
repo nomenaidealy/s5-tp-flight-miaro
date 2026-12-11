@@ -54,9 +54,10 @@ class OrderController
 
         $filters = [
             'q'      => ListParams::text($query, 'q'),
-            'status' => ListParams::oneOf($query, 'status', array_keys(OrderModel::TRANSITIONS)),
+            'status' => ListParams::oneOf($query, 'status', ['open', 'done', 'paid', 'cancelled']),
             'from'   => ListParams::date($query, 'from'),
             'to'     => ListParams::date($query, 'to'),
+            'exclude_cancelled' => ListParams::oneOf($query, 'exclude_cancelled', ['1']) === '1',
         ];
         $sort = ListParams::sort($query, OrderModel::SORTS, 'date', 'desc');
         $perPage = ListParams::perPage($query);
@@ -339,13 +340,38 @@ class OrderController
 
     private function renderForm(?array $order, array $values, array $errors): void
     {
+        $products   = $this->products($order === null ? null : (int) $order['id']);
+        $customerId = (int) ($values['customer_id'] ?? 0);
+        $selected   = $customerId > 0 ? $this->customers->find($customerId) : null;
+
         $this->app->render('orders/form', [
             'order'     => $order,
             'values'    => $values,
             'errors'    => $errors,
+            'selectedCustomer' => $selected === null ? null : [
+                'id'    => (int) $selected['id'],
+                'name'  => trim($selected['last_name'] . ' ' . ($selected['first_name'] ?? '')),
+                'phone' => (string) $selected['phone'],
+            ],
             'customers' => $this->customers->options(),
-            'products'  => $this->products($order === null ? null : (int) $order['id']),
+            'categories' => $this->categoriesOf($products),
+            'products'  => $products,
         ]);
+    }
+
+    /**
+     * Catégories distinctes, dans l'ordre du catalogue, pour le choix en deux temps.
+     *
+     * @param array<int, array<string, mixed>> $products
+     * @return list<string>
+     */
+    private function categoriesOf(array $products): array
+    {
+        $names = [];
+        foreach ($products as $p) {
+            $names[(string) $p['category_name']] = true;
+        }
+        return array_keys($names);
     }
 
     private function hasValidCsrf(): bool

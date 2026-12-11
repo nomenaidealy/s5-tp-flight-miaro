@@ -3,8 +3,16 @@
 {% block title %}Mon profil{% endblock %}
 
 {% block body %}
-<div class="card">
-    <h1>Mes informations</h1>
+<div class="page-head">
+    <div>
+        <h1>Mon profil</h1>
+        <p class="muted">Vos informations de connexion.</p>
+    </div>
+</div>
+
+<div class="grid grid-2">
+<section class="card">
+    <h2>Mes informations</h2>
     <form method="post" action="{{ base_url }}profile/info">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
@@ -22,11 +30,11 @@
             {% if infoErrors.email is defined %}<p class="error" id="email-error">{{ infoErrors.email }}</p>{% endif %}
         </div>
 
-        <button class="btn" type="submit">Enregistrer</button>
+        <div class="form-actions"><button class="btn" type="submit">Enregistrer</button></div>
     </form>
-</div>
+</section>
 
-<div class="card">
+<section class="card">
     <h2>Mot de passe</h2>
     <form method="post" action="{{ base_url }}profile/password">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -52,7 +60,8 @@
             {% if passwordErrors.confirm is defined %}<p class="error" id="confirm-error">{{ passwordErrors.confirm }}</p>{% endif %}
         </div>
 
-        <button class="btn" type="submit">Changer le mot de passe</button>
+        <div class="form-actions"><button class="btn" type="submit">Changer le mot de passe</button></div>
     </form>
+</section>
 </div>
 {% endblock %}

@@ -1,0 +1,17 @@
+{% macro nav(result, path, query) %}
+    {% if result.pages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+            {% if result.page > 1 %}
+                <a href="{{ path }}?{{ query|merge({page: result.page - 1})|url_encode }}" class="btn btn-secondary btn-sm">‹ Précédent</a>
+            {% else %}
+                <span class="spacer"></span>
+            {% endif %}
+            <span>Page {{ result.page }} sur {{ result.pages }}</span>
+            {% if result.page < result.pages %}
+                <a href="{{ path }}?{{ query|merge({page: result.page + 1})|url_encode }}" class="btn btn-secondary btn-sm">Suivant ›</a>
+            {% else %}
+                <span class="spacer"></span>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endmacro %}

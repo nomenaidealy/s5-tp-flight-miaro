@@ -61,7 +61,10 @@ class DashboardController
             'to'      => $to,
             'range'   => $range,
             'unit'    => $unit,
-            'today'   => $this->orders->totals(['q' => '', 'status' => '', 'from' => $today, 'to' => $today]),
+            'today' => $this->orders->totals([
+                'q' => '', 'status' => '', 'from' => $today, 'to' => $today,
+                'exclude_cancelled' => true,
+            ]),
             'revenue' => $this->orders->totals($base + ['status' => 'paid']),
             'pending' => $this->orders->totals($base + ['status' => 'done']),
             'drafts'  => $this->orders->totals($base + ['status' => 'open']),

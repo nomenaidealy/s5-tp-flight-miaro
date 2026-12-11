@@ -7,50 +7,108 @@
 
 {% if me is null %}
     {# ----- Visiteur ----- #}
-    <section class="card hero">
-        <h1>Miaro, la gestion de votre clinique vétérinaire</h1>
-        <p>Propriétaires et animaux, passages et facturation, catalogue des actes : tout au même endroit.</p>
+    <section class="hero">
+        <h1>Prendre soin des animaux, simplement.</h1>
+        <p>Miaro réunit en un seul endroit les propriétaires et leurs animaux, les passages à la clinique, les actes réalisés et leur facturation.</p>
         <p class="actions">
             <a href="{{ base_url }}login" class="btn">Se connecter</a>
             <a href="{{ base_url }}register" class="btn btn-secondary">Créer un compte</a>
         </p>
-        <p class="muted">Un nouveau compte doit être activé par l'administrateur avant la première connexion.</p>
+        <p class="hero-note">Un nouveau compte doit être activé par l'administrateur avant la première connexion.</p>
     </section>
+
+    <ul class="features">
+        <li class="card">
+            <h3>Propriétaires et patients</h3>
+            <p class="muted">Retrouvez un client par son nom, son téléphone ou celui de son animal.</p>
+        </li>
+        <li class="card">
+            <h3>Passages</h3>
+            <p class="muted">Enregistrez chaque visite et ses actes, puis validez et encaissez.</p>
+        </li>
+        <li class="card">
+            <h3>Suivi de l'activité</h3>
+            <p class="muted">Chiffre d'affaires, passages à régler et brouillons d'un coup d'œil.</p>
+        </li>
+    </ul>
 {% else %}
     {# ----- Utilisateur connecté ----- #}
-    <section class="hero">
-        <h1>Bonjour, {{ me.name }}</h1>
-        <p class="muted">{{ customerCount }} propriétaire{{ customerCount > 1 ? 's' : '' }} enregistré{{ customerCount > 1 ? 's' : '' }} à la clinique.</p>
+    <section class="hero hero-light">
+        <h1><span class="hero-dot" aria-hidden="true"></span>Bonjour, {{ me.name }}</h1>
+        {% if me.role in ['user', 'manager'] %}
+            <p>{{ customerCount }} propriétaire{{ customerCount > 1 ? 's' : '' }} enregistré{{ customerCount > 1 ? 's' : '' }} à la clinique.</p>
+            <p class="actions"><a href="{{ base_url }}orders/new" class="btn">+ Nouveau passage</a></p>
+        {% elseif me.role == 'admin' %}
+            <p>Gérez les comptes de l'équipe et la corbeille.</p>
+        {% else %}
+            <p>Votre compte n'a pas encore de rôle : l'administrateur doit vous en attribuer un.</p>
+        {% endif %}
     </section>
 
     <h2>Accès rapides</h2>
     <ul class="shortcuts">
         {% if me.role in ['user', 'manager'] %}
-            <li class="card">
-                <h3><a href="{{ base_url }}orders/new">Nouveau passage</a></h3>
-                <p class="muted">Enregistrer une visite et ses actes.</p>
+            <li class="card shortcut shortcut-primary">
+                <span class="shortcut-icon" aria-hidden="true">+</span>
+                <div>
+                    <h3><a href="{{ base_url }}orders/new">Nouveau passage</a></h3>
+                    <p class="muted">Enregistrer une visite et ses actes.</p>
+                </div>
             </li>
-            <li class="card">
-                <h3><a href="{{ base_url }}orders">Passages</a></h3>
-                <p class="muted">Suivre les visites, valider et encaisser.</p>
+            <li class="card shortcut">
+                <span class="shortcut-icon" aria-hidden="true">≡</span>
+                <div>
+                    <h3><a href="{{ base_url }}orders">Passages</a></h3>
+                    <p class="muted">Suivre les visites, valider et encaisser.</p>
+                </div>
             </li>
-            <li class="card">
-                <h3><a href="{{ base_url }}customers">Propriétaires</a></h3>
-                <p class="muted">Rechercher un client et ses animaux.</p>
+            <li class="card shortcut">
+                <span class="shortcut-icon" aria-hidden="true">☺</span>
+                <div>
+                    <h3><a href="{{ base_url }}customers">Propriétaires</a></h3>
+                    <p class="muted">Rechercher un client et ses animaux.</p>
+                </div>
             </li>
-            <li class="card">
-                <h3><a href="{{ base_url }}products">Catalogue</a></h3>
-                <p class="muted">
-                    {% if me.role == 'manager' %}Gérer les actes et leurs tarifs.{% else %}Consulter les actes et leurs tarifs.{% endif %}
-                </p>
+            <li class="card shortcut">
+                <span class="shortcut-icon" aria-hidden="true">✚</span>
+                <div>
+                    <h3><a href="{{ base_url }}products">Catalogue</a></h3>
+                    <p class="muted">
+                        {% if me.role == 'manager' %}Gérer les actes et leurs tarifs.{% else %}Consulter les actes et leurs tarifs.{% endif %}
+                    </p>
+                </div>
+            </li>
+            <li class="card shortcut">
+                <span class="shortcut-icon" aria-hidden="true">▤</span>
+                <div>
+                    <h3><a href="{{ base_url }}dashboard">Tableau de bord</a></h3>
+                    <p class="muted">Chiffre d'affaires et passages à régler.</p>
+                </div>
             </li>
         {% endif %}
         {% if me.role == 'admin' %}
-            <li class="card">
-                <h3><a href="{{ base_url }}admin/users">Comptes</a></h3>
-                <p class="muted">Activer les nouveaux comptes et attribuer les rôles.</p>
+            <li class="card shortcut">
+                <span class="shortcut-icon" aria-hidden="true">☺</span>
+                <div>
+                    <h3><a href="{{ base_url }}admin/users">Comptes</a></h3>
+                    <p class="muted">Activer les nouveaux comptes et attribuer les rôles.</p>
+                </div>
+            </li>
+            <li class="card shortcut">
+                <span class="shortcut-icon" aria-hidden="true">↺</span>
+                <div>
+                    <h3><a href="{{ base_url }}admin/trash">Corbeille</a></h3>
+                    <p class="muted">Restaurer ou effacer définitivement.</p>
+                </div>
             </li>
         {% endif %}
+        <li class="card shortcut">
+            <span class="shortcut-icon" aria-hidden="true">⚙</span>
+            <div>
+                <h3><a href="{{ base_url }}profile">Mon profil</a></h3>
+                <p class="muted">Modifier mes informations et mon mot de passe.</p>
+            </div>
+        </li>
     </ul>
 {% endif %}
 

@@ -1,24 +1,33 @@
 {% extends 'layout.twig' %}
 {% import 'dashboard/_chart.twig' as chart %}
-{% import 'dashboard/_chart.twig' as chart %}
 
 {% block title %}Tableau de bord{% endblock %}
 
 {% block body %}
 {% set period = {from: from, to: to} %}
+{% set ranges = {'7d': '7 jours', '30d': '30 jours', 'month': 'Ce mois-ci', '12m': '12 mois'} %}
 
-<div class="card">
-    <h1>Tableau de bord</h1>
-    <p class="muted">Période : du {{ from|date('d/m/Y') }} au {{ to|date('d/m/Y') }}</p>
+<div class="page-head">
+    <div>
+        <h1>Tableau de bord</h1>
+        <p class="muted">Du {{ from|date('d/m/Y') }} au {{ to|date('d/m/Y') }}</p>
+    </div>
+</div>
 
-    <p>
-        <a class="btn {{ range == '7d' ? '' : 'btn-secondary' }}" href="{{ base_url }}dashboard?range=7d">7 jours</a>
-        <a class="btn {{ range == '30d' ? '' : 'btn-secondary' }}" href="{{ base_url }}dashboard?range=30d">30 jours</a>
-        <a class="btn {{ range == 'month' ? '' : 'btn-secondary' }}" href="{{ base_url }}dashboard?range=month">Ce mois-ci</a>
-        <a class="btn {{ range == '12m' ? '' : 'btn-secondary' }}" href="{{ base_url }}dashboard?range=12m">12 mois</a>
-    </p>
+<section class="card period" aria-label="Période">
+    {% set custom = range == '' %}
+    <div class="period-bar">
+        <div class="segmented">
+            {% for key, label in ranges %}
+                <a class="btn btn-sm {{ range == key ? '' : 'btn-secondary' }}" href="{{ base_url }}dashboard?range={{ key }}"{% if range == key %} aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </div>
+        <button type="button" class="btn-secondary btn-sm filters-toggle period-toggle" aria-controls="period-dates" aria-expanded="{{ custom ? 'true' : 'false' }}" data-filters-toggle>
+            Dates{% if custom %} <span class="count"><span class="sr-only">(</span>1<span class="sr-only"> période personnalisée)</span></span>{% endif %}
+        </button>
+    </div>
 
-    <form method="get" action="{{ base_url }}dashboard">
+    <form method="get" action="{{ base_url }}dashboard" class="period-form filters-more{{ custom ? ' is-open' : '' }}" id="period-dates">
         <div class="field">
             <label for="from">Du</label>
             <input type="date" id="from" name="from" value="{{ from }}" required>
@@ -27,53 +36,55 @@
             <label for="to">Au</label>
             <input type="date" id="to" name="to" value="{{ to }}" required>
         </div>
-        <button class="btn" type="submit">Afficher</button>
+        <div class="actions">
+            <button class="{{ custom ? '' : 'btn-secondary' }}" type="submit">Afficher</button>
+        </div>
     </form>
+</section>
+
+<div class="kpis">
+    <section class="card kpi">
+        <h2>Passages du jour</h2>
+        <p class="kpi-value">{{ today.count }}</p>
+        <p class="kpi-sub">{{ today.amount|number_format(0, ',', ' ') }} Ar</p>
+        <a href="{{ base_url }}orders?{{ {from: 'now'|date('Y-m-d'), to: 'now'|date('Y-m-d')}|url_encode }}">Voir la liste ›</a>
+    </section>
+    <section class="card kpi kpi-paid">
+        <h2>Encaissé</h2>
+        <p class="kpi-value">{{ revenue.amount|number_format(0, ',', ' ') }} <small>Ar</small></p>
+        <p class="kpi-sub">{{ revenue.count }} passage{{ revenue.count > 1 ? 's' : '' }} payé{{ revenue.count > 1 ? 's' : '' }}</p>
+        <a href="{{ base_url }}orders?{{ period|merge({status: 'paid'})|url_encode }}">Voir la liste ›</a>
+    </section>
+    <section class="card kpi kpi-pending">
+        <h2>À régler</h2>
+        <p class="kpi-value">{{ pending.count }}</p>
+        <p class="kpi-sub">{{ pending.amount|number_format(0, ',', ' ') }} Ar</p>
+        <a href="{{ base_url }}orders?{{ period|merge({status: 'done'})|url_encode }}">Voir la liste ›</a>
+    </section>
+    <section class="card kpi kpi-draft">
+        <h2>Brouillons</h2>
+        <p class="kpi-value">{{ drafts.count }}</p>
+        <p class="kpi-sub">{{ drafts.amount|number_format(0, ',', ' ') }} Ar</p>
+        <a href="{{ base_url }}orders?{{ period|merge({status: 'open'})|url_encode }}">Voir la liste ›</a>
+    </section>
 </div>
 
-<div class="card">
-    <h2>Passages du jour</h2>
-    <p><strong>{{ today.count }}</strong> passage{{ today.count > 1 ? 's' : '' }}
-        · {{ today.amount|number_format(0, ',', ' ') }} Ar</p>
-    <a href="{{ base_url }}orders?{{ {from: 'now'|date('Y-m-d'), to: 'now'|date('Y-m-d')}|url_encode }}">Voir la liste</a>
-</div>
+<div class="grid">
+    <section class="card">
+        <h2>Évolution du chiffre d'affaires</h2>
+        {% if revenue.count == 0 %}
+            <p class="muted">Aucun passage payé sur cette période.</p>
+        {% endif %}
+        {{ chart.bars(points, unit) }}
+    </section>
 
-<div class="card">
-    <h2>Chiffre d'affaires encaissé</h2>
-    <p><strong>{{ revenue.amount|number_format(0, ',', ' ') }} Ar</strong>
-        · {{ revenue.count }} passage{{ revenue.count > 1 ? 's' : '' }} payé{{ revenue.count > 1 ? 's' : '' }}</p>
-    <a href="{{ base_url }}orders?{{ period|merge({status: 'paid'})|url_encode }}">Voir la liste</a>
+    <section class="card">
+        <h2>Chiffre d'affaires par catégorie</h2>
+        {% if categories is empty %}
+            <p class="muted">Aucun passage payé sur cette période.</p>
+        {% else %}
+            {{ chart.categories(categories) }}
+        {% endif %}
+    </section>
 </div>
-
-<div class="card">
-    <h2>À régler</h2>
-    <p><strong>{{ pending.count }}</strong> passage{{ pending.count > 1 ? 's' : '' }}
-        · {{ pending.amount|number_format(0, ',', ' ') }} Ar</p>
-    <a href="{{ base_url }}orders?{{ period|merge({status: 'done'})|url_encode }}">Voir la liste</a>
-</div>
-
-<div class="card">
-    <h2>Brouillons</h2>
-    <p><strong>{{ drafts.count }}</strong> passage{{ drafts.count > 1 ? 's' : '' }}
-        · {{ drafts.amount|number_format(0, ',', ' ') }} Ar</p>
-    <a href="{{ base_url }}orders?{{ period|merge({status: 'open'})|url_encode }}">Voir la liste</a>
-</div>
-
-<div class="card">
-    <h2>Évolution du chiffre d'affaires</h2>
-    {% if revenue.count == 0 %}
-        <p>Aucun passage payé sur cette période.</p>
-    {% endif %}
-    {{ chart.bars(points, unit) }}
-</div>
-
-<div class="card">
-    <h2>Chiffre d'affaires par catégorie</h2>
-    {% if categories is empty %}
-        <p>Aucun passage payé sur cette période.</p>
-    {% else %}
-        {{ chart.categories(categories) }}
-    {% endif %}
-</div>
-
 {% endblock %}
