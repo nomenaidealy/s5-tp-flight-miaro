@@ -54,9 +54,10 @@ class OrderController
 
         $filters = [
             'q'      => ListParams::text($query, 'q'),
-            'status' => ListParams::oneOf($query, 'status', array_keys(OrderModel::TRANSITIONS)),
+            'status' => ListParams::oneOf($query, 'status', ['open', 'done', 'paid', 'cancelled']),
             'from'   => ListParams::date($query, 'from'),
             'to'     => ListParams::date($query, 'to'),
+            'exclude_cancelled' => ListParams::oneOf($query, 'exclude_cancelled', ['1']) === '1',
         ];
         $sort = ListParams::sort($query, OrderModel::SORTS, 'date', 'desc');
         $perPage = ListParams::perPage($query);

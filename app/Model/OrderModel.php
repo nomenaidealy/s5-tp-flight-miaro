@@ -293,6 +293,10 @@ class OrderModel
             $params[] = $to;
         }
 
+        if ($filters['status'] === '' && !empty($filters['exclude_cancelled'])) {
+            $where[] = "status <> 'cancelled'";
+        }
+
         return [$where, $params];
     }
 }
