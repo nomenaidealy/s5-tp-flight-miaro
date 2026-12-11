@@ -137,8 +137,8 @@ $twig->addFunction(new TwigFunction('remember_list', function (string $name) use
     return '';
 }));
 $twig->addFunction(new TwigFunction('list_url', function (string $name) use ($session): string {
-    $url = $session->get('list_url.' . $name);
-    return is_string($url) && str_starts_with($url, '/' . $name) ? $url : '/' . $name;
+    $url = ltrim((string) $session->get('list_url.' . $name), '/');
+    return str_starts_with($url, $name) ? $url : $name;
 }));
 
 $formToken = new FormToken($session);
