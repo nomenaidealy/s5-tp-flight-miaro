@@ -19,6 +19,7 @@ use App\Controller\ProfileController ;
 use App\Controller\RegisterController;
 use App\Controller\TrashController;
 use App\Middleware\RoleMiddleware;
+use App\Controller\PasswordResetController;
 use App\Controller\DashboardController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\Auth;
@@ -45,6 +46,11 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
     $router->get('/login', [AuthController::class, 'showLogin']);
     $router->post('/login', [AuthController::class, 'login']);
     $router->post('/logout', [AuthController::class, 'logout'])->addMiddleware($logged);
+
+    $router->get('/forgot-password', [PasswordResetController::class, 'showRequest']);
+    $router->post('/forgot-password', [PasswordResetController::class, 'sendLink']);
+    $router->get('/reset-password', [PasswordResetController::class, 'showReset']);
+    $router->post('/reset-password', [PasswordResetController::class, 'reset']);
 
     // Propriétaires : réservé aux rôles user et manager
     $router->group('/customers', function (Router $router) use ($manager) {

@@ -20,6 +20,7 @@ use App\Utils\Csrf;
 use App\Utils\DatabaseFactory;
 use App\Utils\Flash;
 use App\Utils\FormToken;
+use App\Utils\Mailer;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -103,12 +104,12 @@ $app->map('notFound', function () use ($app, $twig) {
     $app->response()->clearBody()->status(404)->write($twig->render('errors/404.twig'))->send();
 });
 
-$app->map('error', function (\Throwable $e) use ($app, $twig){
+$app->map('error', function (\Throwable $e) use ($app, $twig) {
     Debugger::log($e, ILogger::EXCEPTION);
     $app->response()->clearBody()->status(500)->write($twig->render('errors/500.twig'))->send();
 });
 
-$app->map('badRequest', function () use ($app, $twig){
+$app->map('badRequest', function () use ($app, $twig) {
     $app->halt(400, $twig->render('errors/400.twig'));
 });
 
@@ -190,6 +191,11 @@ $container = $container->addRule(Auth::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }
+
+// Mailer : chemin du fichier de log (règle AVANT registerContainerHandler)
+$container = $container->addRule(Mailer::class, [
+    'constructParams' => [$logDir . $ds . 'mail.log'],
+]);
 
 $twig->addFunction(new TwigFunction('current_user', function () use ($app) {
     return $app->make(Auth::class)->user();
