@@ -179,6 +179,10 @@ if ($db instanceof SimplePdo) {
     $substitutions[SimplePdo::class] = $db;
 }
 
+// Mailer créé ici : Dice n'a pas à lire son paramètre string
+// (avec PHP 8.5, Dice déclenche un avertissement « deprecated » sur les paramètres scalaires)
+$substitutions[Mailer::class] = new Mailer($logDir . $ds . 'mail.log');
+
 $container = $container->addRule('*', [
     'substitutions' => $substitutions,
 ]);
@@ -191,11 +195,6 @@ $container = $container->addRule(Auth::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }
-
-// Mailer : chemin du fichier de log (règle AVANT registerContainerHandler)
-$container = $container->addRule(Mailer::class, [
-    'constructParams' => [$logDir . $ds . 'mail.log'],
-]);
 
 $twig->addFunction(new TwigFunction('current_user', function () use ($app) {
     return $app->make(Auth::class)->user();
