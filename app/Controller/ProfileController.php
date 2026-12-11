@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\EmailVerificationModel;
 use App\Model\UserModel;
+use App\Utils\AuditLog;
 use App\Utils\Auth;
 use App\Utils\Csrf;
+use App\Utils\EmailVerifier;
 use App\Utils\Flash;
 use App\Validation\ProfileValidator;
 use flight\Engine;
@@ -21,6 +24,9 @@ class ProfileController
     private ProfileValidator $validator;
     private Csrf $csrf;
     private Flash $flash;
+    private EmailVerifier $verifier;
+    private EmailVerificationModel $verifications;
+    private AuditLog $audit;
 
     /**
      * @param Engine<object> $app
@@ -31,7 +37,10 @@ class ProfileController
         UserModel $users,
         ProfileValidator $validator,
         Csrf $csrf,
-        Flash $flash
+        Flash $flash,
+        EmailVerifier $verifier,
+        EmailVerificationModel $verifications,
+        AuditLog $audit
     ) {
         $this->app       = $app;
         $this->auth      = $auth;
@@ -39,6 +48,9 @@ class ProfileController
         $this->validator = $validator;
         $this->csrf      = $csrf;
         $this->flash     = $flash;
+        $this->verifier  = $verifier;
+        $this->verifications = $verifications;
+        $this->audit         = $audit;
     }
 
     public function show(): void
@@ -76,12 +88,31 @@ class ProfileController
             return;
         }
 
-        $this->users->updateProfile((int) $user['id'], $result['data']['name'], $result['data']['email']);
+        $id       = (int) $user['id'];
+        $newEmail = $result['data']['email'];
+
+        // Le nom change tout de suite ; l'adresse seulement après le clic sur le lien
+        $this->users->updateProfile($id, $result['data']['name'], (string) $user['email']);
 
         // Session rafraîchie : le menu affiche tout de suite le nouveau nom
-        $fresh = $this->users->find((int) $user['id']);
+        $fresh = $this->users->find($id);
         if ($fresh !== null) {
             $this->auth->login($fresh);
+        }
+
+        if ($newEmail !== $user['email']) {
+            if (!$this->verifications->canResend($id)) {
+                $this->flash->add('error', "Trop de demandes de changement d'adresse : réessayez dans une heure.");
+            } else {
+                $this->verifier->send($id, $newEmail);
+                $this->flash->add(
+                    'success',
+                    'Un lien de confirmation a été envoyé à ' . $newEmail
+                    . ". Votre adresse actuelle reste active jusqu'à la confirmation."
+                );
+            }
+            $this->app->redirect('/profile');
+            return;
         }
 
         $this->flash->add('success', 'Profil mis à jour.');
@@ -104,9 +135,9 @@ class ProfileController
 
         $result = $this->validator->validatePassword(
             [
-                'current' => $input['current'] ?? null,
-                'new'     => $input['new'] ?? null,
-                'confirm' => $input['confirm'] ?? null,
+                'current_password'     => $input['current'] ?? null,
+                'new_password'         => $input['new'] ?? null,
+                'new_password_confirm' => $input['confirm'] ?? null,
             ],
             (string) $user['password_hash']
         );
@@ -120,33 +151,28 @@ class ProfileController
 
         $newPassword = (string) $input['new'];
         $this->users->updatePassword((int) $user['id'], password_hash($newPassword, PASSWORD_DEFAULT));
+        $this->audit->record('password.change', 'user', (int) $user['id']);
 
-        // Une session volée avant le changement ne fonctionne plus
-        session_regenerate_id(true);
+        $this->auth->login($user);
 
         $this->flash->add('success', 'Mot de passe modifié.');
         $this->app->redirect('/profile');
     }
 
-    /**
-     * @param array<string,mixed>|null $user
-     * @param array<string,string> $old
-     * @param array<string,string> $infoErrors
-     * @param array<string,string> $passwordErrors
-     */
     private function renderPage(?array $user, array $old, array $infoErrors, array $unused, array $passwordErrors): void
     {
         $this->app->render('profile/index', [
             'user'           => $user,
             'old'            => $old + ['name' => $user['name'] ?? '', 'email' => $user['email'] ?? ''],
+            'pendingEmail'   => $user === null ? null : $this->verifications->pendingEmail((int) $user['id']),
             'infoErrors'     => $infoErrors,
             'passwordErrors' => $passwordErrors,
         ]);
     }
 
-   private function hasValidCsrf($input): bool
-{
-    $token = $input['csrf_token'] ?? null;
-    return $this->csrf->check(is_string($token) ? $token : null);
-}
+    private function hasValidCsrf(array $input): bool
+    {
+        $token = $input['csrf_token'] ?? null;
+        return $this->csrf->check(is_string($token) ? $token : null);
+    }
 }

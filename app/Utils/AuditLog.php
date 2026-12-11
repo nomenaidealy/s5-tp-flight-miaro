@@ -19,6 +19,7 @@ final class AuditLog
         'order.cancel'    => 'Passage annulé',
         'password.reset'  => 'Mot de passe réinitialisé',
         'password.change' => 'Mot de passe changé',
+        'email.verify'    => 'Adresse vérifiée',
     ];
 
     private AuditLogModel $log;

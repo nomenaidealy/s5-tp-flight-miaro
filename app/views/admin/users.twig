@@ -28,7 +28,10 @@
                     {{ u.name }}
                     {% if pending %}<span class="badge badge-done">En attente</span>{% endif %}
                 </td>
-                <td data-label="E-mail">{{ u.email }}</td>
+                <td data-label="E-mail">
+                    {{ u.email }}
+                    {% if u.email_verified_at is null %}<span class="badge badge-cancelled">Non vérifiée</span>{% endif %}
+                </td>
                 <td data-label="Inscrit le">{{ u.created_at|date('d/m/Y') }}</td>
                 <td class="cell-block">
                     {% if u.id == current_id %}

@@ -28,6 +28,9 @@
             <input type="email" id="email" name="email" value="{{ old.email }}" required maxlength="255" autocomplete="email"
                    {% if infoErrors.email is defined %}aria-invalid="true" aria-describedby="email-error"{% endif %}>
             {% if infoErrors.email is defined %}<p class="error" id="email-error">{{ infoErrors.email }}</p>{% endif %}
+            {% if pendingEmail and pendingEmail != old.email %}
+                <p class="hint">En attente de confirmation : <strong>{{ pendingEmail }}</strong> (lien envoyé, valable 24 h).</p>
+            {% endif %}
         </div>
 
         <div class="form-actions"><button class="btn" type="submit">Enregistrer</button></div>

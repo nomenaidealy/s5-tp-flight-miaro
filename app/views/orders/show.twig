@@ -89,7 +89,7 @@
         <ol class="history">
             {% for h in history %}
             <li>
-                <time datetime="{{ h.created_at|date('Y-m-d\\TH:i') }}">{{ h.created_at|date('d/m/Y H:i') }}</time>
+                <time datetime="{{ (h.created_at ~ ' UTC')|date('c') }}">{{ (h.created_at ~ ' UTC')|date('d/m/Y H:i') }}</time>
                 · {{ h.from_status is null ? 'Création' : (labels[h.from_status] ?? h.from_status) }}
                 → {{ labels[h.to_status] ?? h.to_status }}
                 · {{ h.user_name }}
@@ -99,6 +99,6 @@
     {% endif %}
 </section>
 
-<p><a href="{{ base_url }}{{ list_url('orders') }}">‹ Retour aux passages</a></p
+<p><a href="{{ base_url }}{{ list_url('orders') }}">‹ Retour aux passages</a></p>
 
 {% endblock %}
