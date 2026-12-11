@@ -51,6 +51,7 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
         $router->get('', [CustomerController::class, 'index']); 
         $router->post('', [CustomerController::class, 'store']);
         $router->get('/new', [CustomerController::class, 'create']);
+        $router->get('/search', [CustomerController::class, 'search']);
         $router->get('/@id:[0-9]+', [CustomerController::class, 'show']);
         $router->get('/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
         $router->post('/@id:[0-9]+/edit', [CustomerController::class, 'update']);

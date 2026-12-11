@@ -5,7 +5,7 @@
 {% block title %}Supprimer définitivement{% endblock %}
 
 {% block body %}
-    <div class="card card-narrow">
+    <div class="card card-medium">
         <h1>Supprimer définitivement « {{ label }} » ?</h1>
 
         {% if blockers %}
@@ -20,8 +20,10 @@
             </div>
             <form method="post" action="{{ base_url }}admin/trash/{{ type }}/{{ item.id }}/purge">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <button type="submit" class="btn-danger">Supprimer définitivement</button>
-                <a href="{{ base_url }}admin/trash" class="btn btn-secondary">Annuler</a>
+                <div class="form-actions">
+                    <button type="submit" class="btn-danger">Supprimer définitivement</button>
+                    <a href="{{ base_url }}admin/trash" class="btn btn-link">Annuler</a>
+                </div>
             </form>
         {% endif %}
     </div>

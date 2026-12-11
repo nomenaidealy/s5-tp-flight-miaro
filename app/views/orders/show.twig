@@ -10,60 +10,76 @@
 ]) }}
 
 {% set labels = {open: 'Brouillon', done: 'À régler', paid: 'Payé', cancelled: 'Annulé'} %}
-<div class="card">
-    <h1>Passage n° {{ order.id }}</h1>
-    <p>Propriétaire : {{ order.customer_name }}</p>
-    <p>Date : {{ order.visit_date|date('d/m/Y') }}</p>
-    <p>Créé par : {{ order.created_by_name }}</p>
-    <p>Statut : <span class="badge">{{ labels[order.status] ?? order.status }}</span></p>
+{% set isManager = current_user() and current_user().role == 'manager' %}
 
-    <h2>Actes</h2>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Acte</th>
-                <th>Quantité</th>
-                <th>Prix unitaire</th>
-                <th>Sous-total</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for l in lines %}
-            <tr>
-                <td>{{ l.product_name }}</td>
-                <td>{{ l.quantity }}</td>
-                <td>{{ l.unit_price|number_format(0, ',', ' ') }} Ar</td>
-                <td>{{ l.line_total|number_format(0, ',', ' ') }} Ar</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    <p><strong>Total : {{ order.total|number_format(0, ',', ' ') }} Ar</strong></p>
-
+<div class="page-head">
     <div>
-        {% if canEdit and order.status == 'open' %}
-            <a class="btn btn-secondary" href="{{ base_url }}orders/{{ order.id }}/edit">Modifier</a>
-            <form method="post" action="{{ base_url }}orders/{{ order.id }}/status">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <input type="hidden" name="status" value="done">
-                <button class="btn" type="submit">Valider le passage</button>
-            </form>
-        {% endif %}
-
-        {% if canEdit and order.status == 'done' %}
-            <form method="post" action="{{ base_url }}orders/{{ order.id }}/status">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <input type="hidden" name="status" value="paid">
-                <button class="btn" type="submit">Enregistrer le paiement</button>
-            </form>
-        {% endif %}
-
-        {% if (order.status == 'open' or order.status == 'done')
-            and current_user() and current_user().role == 'manager' %}
-            <a class="btn btn-danger" href="{{ base_url }}orders/{{ order.id }}/cancel">Annuler le passage</a>
-        {% endif %}
-
-        <a href="{{ base_url }}{{ list_url('orders') }}">Retour aux passages</a>
+        <h1>Passage n° {{ order.id }}</h1>
+        <p><span class="badge badge-{{ order.status }}">{{ labels[order.status] ?? order.status }}</span></p>
     </div>
 </div>
+
+<div class="grid grid-aside">
+    <section class="card" aria-labelledby="acts">
+        <h2 id="acts">Actes</h2>
+        <table class="table table-stack">
+            <thead>
+                <tr>
+                    <th>Acte</th>
+                    <th class="num">Quantité</th>
+                    <th class="num">Prix unitaire</th>
+                    <th class="num">Sous-total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in lines %}
+                <tr>
+                    <td class="cell-title">{{ l.product_name }}</td>
+                    <td data-label="Quantité" class="num">{{ l.quantity }}</td>
+                    <td data-label="Prix unitaire" class="num">{{ l.unit_price|number_format(0, ',', ' ') }} Ar</td>
+                    <td data-label="Sous-total" class="num">{{ l.line_total|number_format(0, ',', ' ') }} Ar</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="order-total"><span>Total</span> <strong>{{ order.total|number_format(0, ',', ' ') }} Ar</strong></p>
+    </section>
+
+    <aside class="card" aria-labelledby="info">
+        <h2 id="info">Informations</h2>
+        <dl class="details">
+            <dt>Propriétaire</dt>
+            <dd>{% if order.customer_id is defined %}<a href="{{ base_url }}customers/{{ order.customer_id }}">{{ order.customer_name }}</a>{% else %}{{ order.customer_name }}{% endif %}</dd>
+            <dt>Date</dt>
+            <dd>{{ order.visit_date|date('d/m/Y') }}</dd>
+            <dt>Créé par</dt>
+            <dd>{{ order.created_by_name }}</dd>
+        </dl>
+
+        <div class="actions">
+            {% if canEdit and order.status == 'open' %}
+                <form method="post" action="{{ base_url }}orders/{{ order.id }}/status">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="status" value="done">
+                    <button type="submit">Valider le passage</button>
+                </form>
+                <a class="btn btn-secondary" href="{{ base_url }}orders/{{ order.id }}/edit">Modifier</a>
+            {% endif %}
+
+            {% if canEdit and order.status == 'done' %}
+                <form method="post" action="{{ base_url }}orders/{{ order.id }}/status">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="status" value="paid">
+                    <button type="submit">Enregistrer le paiement</button>
+                </form>
+            {% endif %}
+
+            {% if (order.status == 'open' or order.status == 'done') and isManager %}
+                <a class="btn btn-danger" href="{{ base_url }}orders/{{ order.id }}/cancel">Annuler le passage</a>
+            {% endif %}
+        </div>
+    </aside>
+</div>
+
+<p><a href="{{ base_url }}{{ list_url('orders') }}">‹ Retour aux passages</a></p>
 {% endblock %}

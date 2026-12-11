@@ -164,6 +164,56 @@ class CustomerModel
         );
     }
 
+    /**
+     * Suggestions pour l'autocomplétion de la fiche passage : propriétaires dont
+     * le nom, le prénom, le téléphone ou le nom d'un animal actuel contient $q.
+     *
+     * @return list<array{id: int, name: string, phone: string, animals: string}>
+     */
+    public function suggest(string $q, int $limit = 8): array
+    {
+        $q = trim($q);
+        if (mb_strlen($q) < 2) {
+            return [];
+        }
+        $limit = max(1, min(20, $limit));
+        $like  = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+
+        $rows = $this->db->fetchAll(
+            "SELECT c.id,
+                    c.last_name || COALESCE(' ' || c.first_name, '') AS name,
+                    c.phone,
+                    COALESCE((SELECT GROUP_CONCAT(a.name, ', ')
+                                FROM animal_owners ao
+                                JOIN animals a ON a.id = ao.animal_id
+                               WHERE ao.customer_id = c.id
+                                 AND ao.until IS NULL
+                                 AND a.deleted_at IS NULL), '') AS animals
+               FROM customers c
+              WHERE c.deleted_at IS NULL
+                AND (c.last_name LIKE ? ESCAPE '\\'
+                     OR c.first_name LIKE ? ESCAPE '\\'
+                     OR c.phone LIKE ? ESCAPE '\\'
+                     OR EXISTS (SELECT 1
+                                  FROM animal_owners ao
+                                  JOIN animals a ON a.id = ao.animal_id
+                                 WHERE ao.customer_id = c.id
+                                   AND ao.until IS NULL
+                                   AND a.deleted_at IS NULL
+                                   AND a.name LIKE ? ESCAPE '\\'))
+              ORDER BY c.last_name, c.first_name
+              LIMIT $limit",
+            [$like, $like, $like, $like]
+        );
+
+        return array_map(static fn($r): array => [
+            'id'      => (int) $r['id'],
+            'name'    => (string) $r['name'],
+            'phone'   => (string) $r['phone'],
+            'animals' => (string) $r['animals'],
+        ], $rows);
+    }
+
     /** Liste courte pour les menus déroulants : id et nom des propriétaires non supprimés. */
     public function options(): array
     {

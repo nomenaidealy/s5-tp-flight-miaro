@@ -51,6 +51,14 @@ class CustomerController
         ]);
     }
 
+    public function search(): void
+    {
+        $raw = $this->app->request()->query['q'] ?? '';
+        $q   = is_string($raw) ? mb_substr(trim($raw), 0, 100) : '';
+
+        $this->app->json($this->customers->suggest($q));
+    }
+
     public function show($id): void
     {
         $id = (int) $id;
