@@ -63,4 +63,28 @@ class UserModel
         );
         $stmt->execute([$role, $active ? 1 : 0, $id]);
     }
+
+    public function emailToken(string $email, int $exceptId): bool
+    {
+        $stmt = $this->db->prepare('SELECT 1 FROM users WHERE email = ? AND id <> ?');
+        $stmt->execute([mb_strtolower(trim($email)), $exceptId]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    public function updateProfile(int $id, string $name, string $email): void
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE users SET name = ?, email = ?, updated_at = datetime('now') WHERE id = ?"
+        );
+        $stmt->execute([mb_strtolower(trim($name)), mb_strtolower(trim($email)), $id]);
+    }
+
+    public function updatePassword(int $id, string $hash): void
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE users SET password_hash = ?, updated_at = datetime('now') WHERE id = ?"
+        );
+        $stmt->execute([$hash, $id]);
+    }
 }
