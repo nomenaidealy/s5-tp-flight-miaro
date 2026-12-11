@@ -57,7 +57,7 @@ class RegisterController
 
         $token = $input['csrf_token'] ?? null;
         if (!$this->csrf->check(is_string($token) ? $token : null)) {
-            $this->app->halt(400, 'Requête invalide');
+            $this->app->badRequest();
             return;
         }
 

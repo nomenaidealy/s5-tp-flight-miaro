@@ -194,7 +194,7 @@ class ProductController
         $token = $this->app->request()->data['csrf_token'] ?? null;
 
         if (!$this->csrf->check(is_string($token) ? $token : null)) {
-            $this->app->halt(400, 'Requête invalide');
+            $this->app->badRequest();
             return false;
         }
 
@@ -217,7 +217,7 @@ class ProductController
         $id = (int) $id;
         $token = $this->app->request()->data['csrf_token'] ?? null;
         if (!$this->csrf->check(is_string($token) ? $token : null)) {
-            $this->app->halt(400, 'Requête invalide');
+            $this->app->badRequest();
             return;
         }
         if ($this->products->find($id) === null) {
