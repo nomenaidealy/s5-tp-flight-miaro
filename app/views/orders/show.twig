@@ -5,7 +5,7 @@
 
 {% block body %}
 {{ bc.trail([
-    {label: 'Passages', url: 'orders'},
+    {label: 'Passages', url: list_url('orders')},
     {label: 'Passage n° ' ~ order.id}
 ]) }}
 
@@ -63,7 +63,7 @@
             <a class="btn btn-danger" href="{{ base_url }}orders/{{ order.id }}/cancel">Annuler le passage</a>
         {% endif %}
 
-        <a href="{{ base_url }}orders">Retour aux passages</a>
+        <a href="{{ base_url|trim('/', 'right') }}{{ list_url('orders') }}">Retour aux passages</a>
     </div>
 </div>
 {% endblock %}

@@ -131,6 +131,16 @@ $session = new Session($sessionOptions);
 
 $csrf = new Csrf($session);
 $flash = new Flash($session);
+
+$twig->addFunction(new TwigFunction('remember_list', function (string $name) use ($app, $session): string {
+    $session->set('list_url.' . $name, $app->request()->url);
+    return '';
+}));
+$twig->addFunction(new TwigFunction('list_url', function (string $name) use ($session): string {
+    $url = $session->get('list_url.' . $name);
+    return is_string($url) && str_starts_with($url, '/' . $name) ? $url : '/' . $name;
+}));
+
 $formToken = new FormToken($session);
 
 $twig->addGlobal('csrf_token', ($csrf->token()));
