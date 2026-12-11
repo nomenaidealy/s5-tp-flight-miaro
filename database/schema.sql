@@ -165,3 +165,17 @@ CREATE TABLE order_status_history (
 );
 
 CREATE INDEX ix_status_history_order ON order_status_history (order_id, created_at);
+
+CREATE TABLE audit_log (
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NULL REFERENCES users(id),
+    action      TEXT    NOT NULL,
+    target_type TEXT    NULL,
+    target_id   INTEGER NULL,
+    details     TEXT    NULL,
+    ip          TEXT    NULL,
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX ix_audit_log_created ON audit_log(created_at);
+CREATE INDEX ix_audit_log_action ON audit_log(action, created_at);
+

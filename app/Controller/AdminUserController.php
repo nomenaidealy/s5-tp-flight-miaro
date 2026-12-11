@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\UserModel;
+use App\Utils\AuditLog;
 use App\Utils\Auth;
 use App\Utils\Csrf;
 use App\Utils\Flash;
@@ -24,14 +25,16 @@ class AdminUserController
     private UserModel $users;
     private Csrf $csrf;
     private Flash $flash;
+    private AuditLog $audit;
 
-    public function __construct(Engine $app, Auth $auth, UserModel $users, Csrf $csrf, Flash $flash)
+    public function __construct(Engine $app, Auth $auth, UserModel $users, Csrf $csrf, Flash $flash, AuditLog $audit)
     {
         $this->app   = $app;
         $this->auth  = $auth;
         $this->users = $users;
         $this->csrf  = $csrf;
         $this->flash = $flash;
+        $this->audit = $audit;
     }
 
     public function index(): void
@@ -54,7 +57,8 @@ class AdminUserController
             return;
         }
 
-        if ($this->users->find($id) === null) {
+        $before = $this->users->find($id);
+        if ($before === null) {
             $this->app->notFound();
             return;
         }
@@ -80,6 +84,13 @@ class AdminUserController
         }
 
         $this->users->setAccess($id, $role === '' ? null : $role, $active);
+        $this->audit->record('user.access', 'user', $id, sprintf(
+            'rôle : %s → %s ; actif : %d → %d',
+            $before['role'] ?? 'aucun',
+            $role === '' ? 'aucun' : $role,
+            (int) $before['is_active'],
+            $active ? 1 : 0
+        ));
         $this->flash->add('success', 'Compte mis à jour.');
         $this->app->redirect('/admin/users');
     }

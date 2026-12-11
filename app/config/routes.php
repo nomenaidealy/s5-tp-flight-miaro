@@ -10,12 +10,13 @@
  */
 
 use App\Controller\AdminUserController;
+use App\Controller\AuditController;
 use App\Controller\AuthController;
 use App\Controller\CustomerController;
 use App\Controller\ProductController;
 use App\Controller\OrderController;
 use App\Controller\HomeController;
-use App\Controller\ProfileController ;
+use App\Controller\ProfileController;
 use App\Controller\RegisterController;
 use App\Controller\TrashController;
 use App\Middleware\RoleMiddleware;
@@ -54,7 +55,7 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
 
     // Propriétaires : réservé aux rôles user et manager
     $router->group('/customers', function (Router $router) use ($manager) {
-        $router->get('', [CustomerController::class, 'index']); 
+        $router->get('', [CustomerController::class, 'index']);
         $router->post('', [CustomerController::class, 'store']);
         $router->get('/new', [CustomerController::class, 'create']);
         $router->get('/search', [CustomerController::class, 'search']);
@@ -69,11 +70,6 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
             ->addMiddleware($manager);
     }, [$staff]);
 
-    // Administration des comptes : administrateur seulement
-    $router->group('/admin/users', function (Router $router) {
-        $router->get('', [AdminUserController::class, 'index']);
-        $router->post('/@id:[0-9]+', [AdminUserController::class, 'update']);
-    }, [$admin]);
 
     // Catalogue : lecture pour user et manager, écriture pour manager seulement
     $router->group('/products', function (Router $router) use ($manager) {
@@ -100,11 +96,21 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
         $router->get('/@id:[0-9]+/cancel', [OrderController::class, 'confirmCancel'])->addMiddleware($manager);
     }, [$staff]);
 
-    // Corbeille : administrateur seulement
-    $router->group('/admin/trash', function (Router $router) {
-        $router->get('', [TrashController::class, 'index']);
-        $router->get('/@type:customers|products/@id:[0-9]+/purge', [TrashController::class, 'confirmPurge']);
-        $router->post('/@type:customers|products/@id:[0-9]+/purge', [TrashController::class, 'purge']);
-        $router->post('/@type:customers|products/@id:[0-9]+/restore', [TrashController::class, 'restore']);
+    // Administration : administrateur seulement
+    $router->group('/admin', function (Router $router) {
+        // Comptes
+        $router->get('/users', [AdminUserController::class, 'index']);
+        $router->post('/users/@id:[0-9]+', [AdminUserController::class, 'update']);
+
+        // Journal des actions sensibles
+        $router->get('/journal', [AuditController::class, 'index']);
+
+        // Corbeille
+        $router->group('/trash', function (Router $router) {
+            $router->get('', [TrashController::class, 'index']);
+            $router->get('/@type:customers|products/@id:[0-9]+/purge', [TrashController::class, 'confirmPurge']);
+            $router->post('/@type:customers|products/@id:[0-9]+/purge', [TrashController::class, 'purge']);
+            $router->post('/@type:customers|products/@id:[0-9]+/restore', [TrashController::class, 'restore']);
+        });
     }, [$admin]);
 }, [SecurityHeadersMiddleware::class]);
