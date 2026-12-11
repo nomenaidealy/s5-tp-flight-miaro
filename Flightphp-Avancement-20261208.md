@@ -44,8 +44,8 @@
 | 6 | Tableau de bord | Terminé | 10/12/26 |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/26 |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 9 | Design finalisé | Terminé | 11/12/26 |
+| 10 | Jalon final et démonstration | Terminé | 11/12/26 |
 
 ---
 
@@ -241,7 +241,7 @@ ORDER BY amount DESC, c.name
 - [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
 - [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
@@ -259,6 +259,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 3 | Claude | Tri ,filtres et pagination sur les listes + script de données volumineuses | Essais d'injection dans l'adresse, mesure des temps | Classe commune `Paginator` proposée et retenue pour éviter les codes répétitifs ; nombre par page ajouté |
 | 4 | Claude | Jeton à usage unique, validation dans le navigateur | Double envoi sans JavaScript, champs modifiés avec F12 | `autocomplete="off"` ajouté sur les formulaires de création pour éviter des données en doublon mais avec des jetons différents provoqué par le bouton « retour » du navigateur |
 | 5 | Claude | Corbeille de l'administrateur, règle de blocage | Purges refusées et autorisées testées | … |
+| 8 | Claude Code | Refonte du design tout en respectant la charte et ne pas trop s'éloigner des maquettes, garder la cohérence pour l'affichage mobile | Vérification manuelle des rendus | Modifier le comportement des filtres côté mobile |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -280,6 +281,8 @@ Une ligne par séance de travail.
 | 08/12/26 | 1h30 | Étapes 3 et 4 : tri, filtres, pagination, formulaires | Étapes 5 à 10 | Conflit de fusion poussé par erreur |
 | 08/12/26 | 1h | Étape 5 : suppressions et corbeille | Étapes 6 à 10 | … |
 | 10/12/26 | 45 min | Étape 6 : dashboard | Étapes 6 à 10 | … |
+| 11/12/26 | 2 h | Étape 7-8 à 9  : Profil ,navigation  retour à l'utilisateur et Design finalisé| | |
+
 
 
 ---
@@ -288,16 +291,16 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Base de données : DatabaseSetup, tests des contraintes (SchemaTest), seed.sql. Propriétaires : CustomerValidator, Csrf, Flash, formulaire de création et modification. Authentification : UserModel, Auth, connexion et déconnexion, administration des comptes. Catalogue et passages : ProductValidator, formulaire produit, OrderModel (lignes, totaux, statistiques), formulaire des passages avec lignes dynamiques et order-form.js. Recherche : ListParams, tri et filtres des passages, macro de tri, script de gros jeu de données. Tableau de bord : graphiques SVG. Sécurité : FormToken, pages d'erreur sans trace technique. Corbeille de l'administrateur. Design : charte, logo, correction des contrastes. |
+| Membre 2 (ETU 2) | Base de données : schema.sql, schéma du modèle (Mermaid), composer db:reset, retrait de la démo « posts ». Propriétaires : CustomerModel (pagination, recherche, suppression logique), liste, fiche, page 404, suppression avec confirmation. Authentification : RegisterValidator, vues de connexion, inscription et 403, RegisterController, RoleMiddleware et protection des routes par rôle. Catalogue : ProductModel (recherche, suppression logique, corbeille), liste, fiche, routes et menu. Passages : OrderValidator, liste et fiche, statuts et annulation. Recherche : live-search.js, filtres du catalogue. Tableau de bord : contrôleur et vue. Profil : ProfileController. Fil d'Ariane.  |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Catalogue, suppression logique, tableau de bord avec graphiques, sécurité solide
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Cache twig en mode production
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 
