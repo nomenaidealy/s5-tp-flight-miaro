@@ -9,7 +9,10 @@ DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS animal_owners;
 DROP TABLE IF EXISTS animals;
 DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS email_verifications;
 DROP TABLE IF EXISTS users;
+
+DROP TABLE IF EXISTS audit_lot;
 
 CREATE TABLE users (
     id            INTEGER PRIMARY KEY,
@@ -18,6 +21,7 @@ CREATE TABLE users (
     password_hash TEXT    NOT NULL,
     role          TEXT    NULL CHECK (role IN ('user', 'manager', 'admin')),
     is_active     INTEGER NOT NULL DEFAULT 0 CHECK (is_active IN (0, 1)),
+    email_verified_at     TEXT NULL,
     created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
     updated_at    TEXT    NOT NULL DEFAULT (datetime('now')),
 
@@ -179,3 +183,13 @@ CREATE TABLE audit_log (
 CREATE INDEX ix_audit_log_created ON audit_log(created_at);
 CREATE INDEX ix_audit_log_action ON audit_log(action, created_at);
 
+CREATE TABLE email_verifications (
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id),
+    new_email   TEXT    NOT NULL,
+    token_hash  TEXT    NOT NULL UNIQUE,
+    expires_at  TEXT    NOT NULL,
+    used_at     TEXT    NULL,
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX ix_email_verifications_user ON email_verifications (user_id, created_at);

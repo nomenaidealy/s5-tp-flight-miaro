@@ -12,6 +12,9 @@ INSERT INTO users (id, name, email, password_hash, role, is_active) VALUES
     (3, 'Tiana Andriamanana', 'admin@miaro.mg', '$2y$10$bewtxmpCrDxVTR0LEgwB3.JyteR2EA1wf.CC8TCHqsAKUkPkdsCr6', 'admin', 1),
     (4, 'Mamy Randrianarisoa', 'mamy.r@gmail.com', '$2y$10$bewtxmpCrDxVTR0LEgwB3.JyteR2EA1wf.CC8TCHqsAKUkPkdsCr6', NULL, 0);
 
+-- Comptes de démonstration : adresses déjà vérifiées
+UPDATE users SET email_verified_at = datetime('now');
+
 -- ---------------------------------------------------------------------
 -- Catalogue
 -- ---------------------------------------------------------------------

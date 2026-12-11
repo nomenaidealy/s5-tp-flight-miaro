@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\UserModel;
+use App\Utils\AuditLog;
 use App\Utils\Auth;
 use App\Utils\Csrf;
 use App\Utils\Flash;
@@ -21,6 +22,7 @@ class ProfileController
     private ProfileValidator $validator;
     private Csrf $csrf;
     private Flash $flash;
+    private AuditLog $audit;
 
     /**
      * @param Engine<object> $app
@@ -31,7 +33,8 @@ class ProfileController
         UserModel $users,
         ProfileValidator $validator,
         Csrf $csrf,
-        Flash $flash
+        Flash $flash,
+        AuditLog $audit
     ) {
         $this->app       = $app;
         $this->auth      = $auth;
@@ -39,6 +42,7 @@ class ProfileController
         $this->validator = $validator;
         $this->csrf      = $csrf;
         $this->flash     = $flash;
+        $this->audit     = $audit;
     }
 
     public function show(): void
@@ -67,7 +71,7 @@ class ProfileController
                 'name'  => $input['name'] ?? null,
                 'email' => $input['email'] ?? null,
             ],
-            fn (string $email): bool => $this->users->emailTaken($email, (int) $user['id'])
+            fn(string $email): bool => $this->users->emailTaken($email, (int) $user['id'])
         );
 
         if ($result['errors'] !== []) {
@@ -104,9 +108,9 @@ class ProfileController
 
         $result = $this->validator->validatePassword(
             [
-                'current' => $input['current'] ?? null,
-                'new'     => $input['new'] ?? null,
-                'confirm' => $input['confirm'] ?? null,
+                'current_password'     => $input['current'] ?? null,
+                'new_password'         => $input['new'] ?? null,
+                'new_password_confirm' => $input['confirm'] ?? null,
             ],
             (string) $user['password_hash']
         );
@@ -120,9 +124,11 @@ class ProfileController
 
         $newPassword = (string) $input['new'];
         $this->users->updatePassword((int) $user['id'], password_hash($newPassword, PASSWORD_DEFAULT));
+        $this->audit->record('password.change', 'user', (int) $user['id']);
+
 
         // Une session volée avant le changement ne fonctionne plus
-        session_regenerate_id(true);
+        $this->auth->login($user);
 
         $this->flash->add('success', 'Mot de passe modifié.');
         $this->app->redirect('/profile');
@@ -144,9 +150,9 @@ class ProfileController
         ]);
     }
 
-   private function hasValidCsrf($input): bool
-{
-    $token = $input['csrf_token'] ?? null;
-    return $this->csrf->check(is_string($token) ? $token : null);
-}
+    private function hasValidCsrf($input): bool
+    {
+        $token = $input['csrf_token'] ?? null;
+        return $this->csrf->check(is_string($token) ? $token : null);
+    }
 }

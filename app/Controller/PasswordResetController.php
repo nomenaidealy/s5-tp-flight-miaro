@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\PasswordResetModel;
 use App\Model\UserModel;
+use App\Utils\AuditLog;
 use App\Utils\Csrf;
 use App\Utils\Flash;
 use App\Utils\Mailer;
@@ -23,6 +24,7 @@ class PasswordResetController
     private Mailer $mailer;
     private Csrf $csrf;
     private Flash $flash;
+    private AuditLog $audit;
 
     /** @param Engine<object> $app */
     public function __construct(
@@ -31,7 +33,8 @@ class PasswordResetController
         UserModel $users,
         Mailer $mailer,
         Csrf $csrf,
-        Flash $flash
+        Flash $flash,
+        AuditLog $audit
     ) {
         $this->app    = $app;
         $this->resets = $resets;
@@ -39,6 +42,7 @@ class PasswordResetController
         $this->mailer = $mailer;
         $this->csrf   = $csrf;
         $this->flash  = $flash;
+        $this->audit  = $audit;
     }
 
     public function showRequest(): void
@@ -129,6 +133,8 @@ class PasswordResetController
 
         $this->users->updatePassword((int) $row['user_id'], password_hash($new, PASSWORD_DEFAULT));
         $this->resets->consume((int) $row['id']);
+
+        $this->audit->record('password.reset', 'user', (int) $row['user_id'], null, (int) $row['user_id']);
 
         $this->flash->add('success', 'Mot de passe modifié. Vous pouvez vous connecter.');
         $this->app->redirect('/login');
