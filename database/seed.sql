@@ -12,6 +12,9 @@ INSERT INTO users (id, name, email, password_hash, role, is_active) VALUES
     (3, 'Tiana Andriamanana', 'admin@miaro.mg', '$2y$10$bewtxmpCrDxVTR0LEgwB3.JyteR2EA1wf.CC8TCHqsAKUkPkdsCr6', 'admin', 1),
     (4, 'Mamy Randrianarisoa', 'mamy.r@gmail.com', '$2y$10$bewtxmpCrDxVTR0LEgwB3.JyteR2EA1wf.CC8TCHqsAKUkPkdsCr6', NULL, 0);
 
+-- Comptes de démonstration : adresses déjà vérifiées
+UPDATE users SET email_verified_at = datetime('now');
+
 -- ---------------------------------------------------------------------
 -- Catalogue
 -- ---------------------------------------------------------------------
@@ -240,3 +243,25 @@ INSERT INTO order_lines (order_id, consultation_id, product_id, quantity, unit_p
     (18, 19, 1, 1, 20000),
     (19, 21, 1, 1, 20000),
     (20, 22, 2, 1, 40000);
+
+    -- ---------------------------------------------------------------------
+-- Historique des statuts, cohérent avec le statut actuel de chaque passage :
+-- création (NULL → open) par l'auteur le jour du passage, puis validation
+-- (open → done) et paiement (done → paid) par l'auteur ; l'annulation
+-- (passage 7) est faite par le gestionnaire (Dr Rasoanaivo, id 1).
+-- ---------------------------------------------------------------------
+INSERT INTO order_status_history (order_id, from_status, to_status, user_id, created_at)
+SELECT id, NULL, 'open', created_by, datetime(visit_date, '+8 hours', '+' || (id * 7 % 50) || ' minutes')
+  FROM orders;
+
+INSERT INTO order_status_history (order_id, from_status, to_status, user_id, created_at)
+SELECT id, 'open', 'done', created_by, datetime(visit_date, '+9 hours', '+' || (id * 11 % 50) || ' minutes')
+  FROM orders WHERE status IN ('done', 'paid');
+
+INSERT INTO order_status_history (order_id, from_status, to_status, user_id, created_at)
+SELECT id, 'done', 'paid', created_by, datetime(visit_date, '+10 hours', '+' || (id * 13 % 50) || ' minutes')
+  FROM orders WHERE status = 'paid';
+
+INSERT INTO order_status_history (order_id, from_status, to_status, user_id, created_at)
+SELECT id, 'open', 'cancelled', 1, datetime(visit_date, '+9 hours', '+' || (id * 11 % 50) || ' minutes')
+  FROM orders WHERE status = 'cancelled';

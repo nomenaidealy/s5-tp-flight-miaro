@@ -70,6 +70,22 @@ for ($i = 0; $i < ORDERS; $i++) {
     }
 }
 
+// Historique minimal des nouveaux passages : création, puis chaque étape jusqu'au statut actuel.
+$pdo->exec(<<<'SQL'
+    INSERT INTO order_status_history (order_id, from_status, to_status, user_id, created_at)
+    SELECT id, NULL, 'open', created_by, datetime(visit_date, '+8 hours')
+      FROM orders WHERE id NOT IN (SELECT order_id FROM order_status_history);
+    INSERT INTO order_status_history (order_id, from_status, to_status, user_id, created_at)
+    SELECT id, 'open', 'done', created_by, datetime(visit_date, '+9 hours')
+      FROM orders WHERE status IN ('done', 'paid') AND id NOT IN (SELECT order_id FROM order_status_history WHERE to_status = 'done');
+    INSERT INTO order_status_history (order_id, from_status, to_status, user_id, created_at)
+    SELECT id, 'done', 'paid', created_by, datetime(visit_date, '+10 hours')
+      FROM orders WHERE status = 'paid' AND id NOT IN (SELECT order_id FROM order_status_history WHERE to_status = 'paid');
+    INSERT INTO order_status_history (order_id, from_status, to_status, user_id, created_at)
+    SELECT id, 'open', 'cancelled', created_by, datetime(visit_date, '+9 hours')
+      FROM orders WHERE status = 'cancelled' AND id NOT IN (SELECT order_id FROM order_status_history WHERE to_status = 'cancelled');
+    SQL);
+
 $pdo->commit();
 
 printf(

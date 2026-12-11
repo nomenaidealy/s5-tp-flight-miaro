@@ -1,0 +1,35 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Nouveau mot de passe{% endblock %}
+
+{% block body %}
+<div class="card">
+{% if not valid %}
+    <h1>Lien invalide</h1>
+    <p>Ce lien n'est plus valide (expiré ou déjà utilisé).</p>
+    <p><a class="btn" href="{{ base_url }}forgot-password">Faire une nouvelle demande</a></p>
+{% else %}
+    <h1>Nouveau mot de passe</h1>
+    <form method="post" action="{{ base_url }}reset-password">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="token" value="{{ token }}">
+
+        <div class="field">
+            <label for="new">Nouveau mot de passe</label>
+            <input type="password" id="new" name="new" required minlength="8" autocomplete="new-password"
+                   {% if errors.new is defined %}aria-invalid="true" aria-describedby="new-error"{% endif %}>
+            {% if errors.new is defined %}<p class="error" id="new-error">{{ errors.new }}</p>{% endif %}
+        </div>
+
+        <div class="field">
+            <label for="confirm">Confirmer le mot de passe</label>
+            <input type="password" id="confirm" name="confirm" required minlength="8" autocomplete="new-password"
+                   {% if errors.confirm is defined %}aria-invalid="true" aria-describedby="confirm-error"{% endif %}>
+            {% if errors.confirm is defined %}<p class="error" id="confirm-error">{{ errors.confirm }}</p>{% endif %}
+        </div>
+
+        <button class="btn" type="submit">Enregistrer</button>
+    </form>
+{% endif %}
+</div>
+{% endblock %}

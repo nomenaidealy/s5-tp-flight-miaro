@@ -8,6 +8,7 @@ use App\Model\UserModel;
 use App\Utils\Auth;
 use App\Utils\Csrf;
 use App\Utils\Flash;
+use App\Utils\AuditLog;
 use flight\Engine;
 
 class AuthController
@@ -19,14 +20,16 @@ class AuthController
     private UserModel $users;
     private Csrf $csrf;
     private Flash $flash;
+    private AuditLog $audit;
 
-    public function __construct(Engine $app, Auth $auth, UserModel $users, Csrf $csrf, Flash $flash)
+    public function __construct(Engine $app, Auth $auth, UserModel $users, Csrf $csrf, Flash $flash, AuditLog $audit)
     {
         $this->app   = $app;
         $this->auth  = $auth;
         $this->users = $users;
         $this->csrf  = $csrf;
         $this->flash = $flash;
+        $this->audit = $audit;
     }
 
     public function showLogin(): void
@@ -56,19 +59,30 @@ class AuthController
         $user = $email === '' ? null : $this->users->findByEmail($email);
 
         if ($user === null || !password_verify($password, $user['password_hash'])) {
+            $this->audit->record('login.failed', 'user', $user === null ? null : (int) $user['id'], 'Adresse saisie : ' . $email);
             $this->app->response()->status(401);
             $this->renderLogin($email, $next, self::BAD_CREDENTIALS);
             return;
         }
 
+        // Adresse jamais confirmée
+        if ($user['email_verified_at'] === null) {
+            $this->audit->record('login.failed', 'user', (int) $user['id'], 'Adresse non vérifiée');
+            $this->app->response()->status(403);
+            $this->renderLogin($email, $next, "Votre adresse e-mail n'est pas encore confirmée : cliquez sur le lien reçu par e-mail.", true);
+            return;
+        }
+
         // Compte non activé
         if ((int) $user['is_active'] !== 1 || $user['role'] === null) {
+            $this->audit->record('login.failed', 'user', (int) $user['id'], 'Compte non activé');
             $this->app->response()->status(403);
             $this->renderLogin($email, $next, "Votre compte n'est pas encore activé par un administrateur.");
             return;
         }
 
         $this->auth->login($user);
+        $this->audit->record('login.success', 'user', (int) $user['id'], null, (int) $user['id']);
         $this->flash->add('success', 'Bienvenue, ' . $user['name'] . '.');
         $this->app->redirect($this->safeNext($next));
     }
@@ -86,12 +100,13 @@ class AuthController
         $this->app->redirect('/login');
     }
 
-    private function renderLogin(string $email, string $next, ?string $error): void
+    private function renderLogin(string $email, string $next, ?string $error, bool $unverified = false): void
     {
         $this->app->render('auth/login', [
-            'email' => $email,
-            'next'  => $next,
-            'error' => $error,
+            'email'      => $email,
+            'next'       => $next,
+            'error'      => $error,
+            'unverified' => $unverified,
         ]);
     }
 

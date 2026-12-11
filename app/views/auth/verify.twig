@@ -1,0 +1,36 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Vérification de l'adresse{% endblock %}
+
+{% block body %}
+<div class="auth">
+    <div class="card">
+        <img src="{{ base_url }}img/logo-mark.svg" alt="" class="auth-logo" width="56" height="56">
+        {% if state == 'ok' %}
+            <h1>Adresse vérifiée</h1>
+            <p class="lead">L'adresse <strong>{{ email }}</strong> est confirmée.</p>
+            {% if current_user() %}
+                <p><a class="btn" href="{{ base_url }}profile">Retour à mon profil</a></p>
+            {% elseif active %}
+                <p><a class="btn" href="{{ base_url }}login">Se connecter</a></p>
+            {% else %}
+                <p>Il reste une étape : un administrateur doit activer votre compte. Vous pourrez ensuite vous connecter.</p>
+                <p><a class="btn btn-secondary" href="{{ base_url }}login">Aller à la connexion</a></p>
+            {% endif %}
+        {% elseif state == 'taken' %}
+            <h1>Adresse déjà utilisée</h1>
+            <p class="lead">Un autre compte utilise maintenant cette adresse. Votre adresse actuelle n'a pas changé.</p>
+            <p><a class="btn btn-secondary" href="{{ base_url }}{{ current_user() ? 'profile' : 'login' }}">Continuer</a></p>
+        {% else %}
+            <h1>Lien invalide</h1>
+            <p class="lead">Ce lien n'est plus valide (expiré, déjà utilisé ou remplacé par un lien plus récent).</p>
+            {% if current_user() %}
+                <p>Pour changer d'adresse, saisissez-la de nouveau dans votre profil.</p>
+                <p><a class="btn" href="{{ base_url }}profile">Mon profil</a></p>
+            {% else %}
+                <p><a class="btn" href="{{ base_url }}verify-email/resend">Recevoir un nouveau lien</a></p>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

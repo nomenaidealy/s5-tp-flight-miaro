@@ -20,6 +20,7 @@ use App\Utils\Csrf;
 use App\Utils\DatabaseFactory;
 use App\Utils\Flash;
 use App\Utils\FormToken;
+use App\Utils\Mailer;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -103,12 +104,12 @@ $app->map('notFound', function () use ($app, $twig) {
     $app->response()->clearBody()->status(404)->write($twig->render('errors/404.twig'))->send();
 });
 
-$app->map('error', function (\Throwable $e) use ($app, $twig){
+$app->map('error', function (\Throwable $e) use ($app, $twig) {
     Debugger::log($e, ILogger::EXCEPTION);
     $app->response()->clearBody()->status(500)->write($twig->render('errors/500.twig'))->send();
 });
 
-$app->map('badRequest', function () use ($app, $twig){
+$app->map('badRequest', function () use ($app, $twig) {
     $app->halt(400, $twig->render('errors/400.twig'));
 });
 
@@ -177,6 +178,10 @@ $substitutions = [
 if ($db instanceof SimplePdo) {
     $substitutions[SimplePdo::class] = $db;
 }
+
+// Mailer créé ici : Dice n'a pas à lire son paramètre string
+// (avec PHP 8.5, Dice déclenche un avertissement « deprecated » sur les paramètres scalaires)
+$substitutions[Mailer::class] = new Mailer($logDir . $ds . 'mail.log');
 
 $container = $container->addRule('*', [
     'substitutions' => $substitutions,

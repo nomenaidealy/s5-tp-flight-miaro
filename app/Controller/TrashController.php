@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\CustomerModel;
 use App\Model\ProductModel;
+use App\Utils\AuditLog;
 use App\Utils\Csrf;
 use App\Utils\Flash;
 use flight\Engine;
@@ -17,14 +18,16 @@ class TrashController
     private ProductModel $products;
     private Csrf $csrf;
     private Flash $flash;
+    private AuditLog $audit;
 
-    public function __construct(Engine $app, CustomerModel $customers, ProductModel $products, Csrf $csrf, Flash $flash)
+    public function __construct(Engine $app, CustomerModel $customers, ProductModel $products, Csrf $csrf, Flash $flash, AuditLog $audit)
     {
         $this->app       = $app;
         $this->customers = $customers;
         $this->products  = $products;
         $this->csrf      = $csrf;
         $this->flash     = $flash;
+        $this->audit     = $audit;
     }
 
     public function index(): void
@@ -64,6 +67,10 @@ class TrashController
         $done = $type === 'customers' ? $this->customers->purge($id) : $this->products->purge($id);
 
         if ($done) {
+            $this->audit->record('trash.purge', rtrim($type, 's'), $id);
+        }
+
+        if ($done) {
             $this->flash->add('success', ($type === 'customers' ? 'Propriétaire' : 'Produit') . ' supprimé définitivement.');
         } else {
             $this->flash->add('error', 'Suppression impossible : ' . $this->blockers($type, $id) . '.');
@@ -81,6 +88,8 @@ class TrashController
             $this->app->notFound();
             return;
         }
+
+        $this->audit->record('trash.restore', rtrim($type, 's'), $id);
 
         if ($type === 'customers') {
             $this->customers->restore($id);

@@ -81,5 +81,24 @@
     </aside>
 </div>
 
+<section class="card" aria-labelledby="history">
+    <h2 id="history">Historique</h2>
+    {% if history is empty %}
+        <p class="muted">Aucun changement de statut enregistré.</p>
+    {% else %}
+        <ol class="history">
+            {% for h in history %}
+            <li>
+                <time datetime="{{ (h.created_at ~ ' UTC')|date('c') }}">{{ (h.created_at ~ ' UTC')|date('d/m/Y H:i') }}</time>
+                · {{ h.from_status is null ? 'Création' : (labels[h.from_status] ?? h.from_status) }}
+                → {{ labels[h.to_status] ?? h.to_status }}
+                · {{ h.user_name }}
+            </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+</section>
+
 <p><a href="{{ base_url }}{{ list_url('orders') }}">‹ Retour aux passages</a></p>
+
 {% endblock %}
