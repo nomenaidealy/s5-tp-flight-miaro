@@ -90,17 +90,11 @@ header {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--principal);
 }
-.brand::before {               /* pastille du logo, purement décorative */
-  content: "";
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--accent-decor);
+.brand img {
+  display: block;
+  height: 36px;
+  width: auto;
 }
 
 header nav {
