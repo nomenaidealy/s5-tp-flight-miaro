@@ -1,16 +1,25 @@
 {% extends 'layout.twig' %}
+{% import 'partials/breadcrumb.twig' as bc %}
 
 {% block title %}Supprimer {{ product.name }}{% endblock %}
 
 {% block body %}
-<div class="card">
+{{ bc.trail([
+    {label: 'Catalogue', url: 'products'},
+    {label: product.name, url: 'products/' ~ product.id},
+    {label: 'Supprimer'}
+]) }}
+
+<div class="card card-medium">
     <h1>Supprimer « {{ product.name }} » ?</h1>
-    <p>Le produit ne sera plus proposé ; les factures existantes le gardent.</p>
+    <div class="warning"><p>L'acte ne sera plus proposé ; les factures existantes le gardent.</p></div>
 
     <form method="post" action="{{ base_url }}products/{{ product.id }}/delete">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="btn btn-danger" type="submit">Supprimer</button>
-        <a href="{{ base_url }}products/{{ product.id }}">Annuler</a>
+        <div class="form-actions">
+            <button class="btn btn-danger" type="submit">Supprimer</button>
+            <a href="{{ base_url }}products/{{ product.id }}" class="btn btn-link">Annuler</a>
+        </div>
     </form>
 </div>
 {% endblock %}

@@ -1,69 +1,72 @@
 {% extends 'layout.twig' %}
 {% import 'partials/sort.twig' as sorting %}
+{% import 'partials/pagination.twig' as pager %}
 
 {% block title %}Propriétaires{% endblock %}
 
 {% block body %}
+{{ remember_list('customers') }}
 {% set query = {q: q, sort: sort, dir: dir} %}
 {% set path = base_url ~ 'customers' %}
 
-<div class="card">
-    <h1>Propriétaires</h1>
+<div class="page-head">
+    <div>
+        <h1>Propriétaires</h1>
+        <p class="muted">Clients de la clinique et leurs animaux.</p>
+    </div>
+    <a href="{{ base_url }}customers/new" class="btn">+ Nouveau propriétaire</a>
+</div>
 
-    <form method="get" action="{{ base_url }}customers">
-        <input type="search" name="q" value="{{ q }}" placeholder="Nom, prénom ou téléphone"
-               data-live-search aria-label="Rechercher un propriétaire"{% if q != '' %} autofocus{% endif %}>
+<div class="card">
+    <form method="get" action="{{ base_url }}customers" class="search-bar" role="search">
+        <label for="q" class="sr-only">Rechercher un propriétaire</label>
+        <input type="search" id="q" name="q" value="{{ q }}" placeholder="Nom, prénom ou téléphone"
+               data-live-search{% if q != '' %} autofocus{% endif %}>
         <input type="hidden" name="sort" value="{{ sort }}">
         <input type="hidden" name="dir" value="{{ dir }}">
         <input type="hidden" name="page" value="1">
-        <button class="btn" type="submit">Rechercher</button>
+        <button type="submit">Rechercher</button>
     </form>
 
-    <p><a href="{{ base_url }}customers/new" class="btn">Nouveau propriétaire</a></p>
-
     {% if result.items is empty %}
-        <div class="empty">
+        <div class="empty" role="status">
             <h2>Aucun propriétaire ne correspond à votre recherche.</h2>
             {% if q %}
                 <p>Vérifiez l'orthographe ou cherchez par numéro de téléphone.</p>
                 <a href="{{ base_url }}customers" class="btn btn-secondary">Effacer la recherche</a>
+            {% else %}
+                <a href="{{ base_url }}customers/new" class="btn">Ajouter un propriétaire</a>
             {% endif %}
         </div>
     {% else %}
-        <p class="muted">{{ result.total }} propriétaire{{ result.total > 1 ? 's' : '' }}</p>
+        <p class="result-meta" role="status">
+            <span><strong>{{ result.total }}</strong> propriétaire{{ result.total > 1 ? 's' : '' }}{% if q %} pour « {{ q }} »{% endif %}</span>
+        </p>
 
-        <table class="table">
+        <table class="table table-stack">
             <thead>
                 <tr>
                     {{ sorting.th('Nom', 'last_name', sort, dir, query, path) }}
                     <th>Prénom</th>
                     <th>Téléphone</th>
                     {{ sorting.th('Ajouté le', 'created_at', sort, dir, query, path) }}
-                    <th></th>
+                    <th><span class="sr-only">Action</span></th>
                 </tr>
             </thead>
             <tbody>
                 {% for c in result.items %}
                 <tr>
-                    <td>{{ c.last_name }}</td>
-                    <td>{{ c.first_name }}</td>
-                    <td>{{ c.phone }}</td>
-                    <td>{{ c.created_at|date('d/m/Y') }}</td>
-                    <td><a href="{{ base_url }}customers/{{ c.id }}">Voir</a></td>
+                    <td class="cell-title">{{ c.last_name }}<span class="sr-only"> {{ c.first_name }}</span></td>
+                    <td data-label="Prénom">{{ c.first_name ?: '—' }}</td>
+                    <td data-label="Téléphone" class="nowrap">{{ c.phone }}</td>
+                    <td data-label="Ajouté le">{{ c.created_at|date('d/m/Y') }}</td>
+                    <td class="row-link"><a href="{{ base_url }}customers/{{ c.id }}">Voir la fiche<span class="sr-only"> de {{ c.last_name }} {{ c.first_name }}</span> ›</a></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
 
-        <p class="pagination">
-            {% if result.page > 1 %}
-                <a href="{{ path }}?{{ query|merge({page: result.page - 1})|url_encode }}" class="btn btn-secondary">Précédent</a>
-            {% endif %}
-            Page {{ result.page }} sur {{ result.pages }}
-            {% if result.page < result.pages %}
-                <a href="{{ path }}?{{ query|merge({page: result.page + 1})|url_encode }}" class="btn btn-secondary">Suivant</a>
-            {% endif %}
-        </p>
+        {{ pager.nav(result, path, query) }}
     {% endif %}
 </div>
 {% endblock %}

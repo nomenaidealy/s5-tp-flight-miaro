@@ -41,9 +41,9 @@
 | 3 | Tri, recherche et filtres | Terminé | 08/12/26 |
 | 4 | Formulaires complets | Terminé | 08/12/26 |
 | 5 | Suppression logique et suppression définitive | Terminé | 08/12/26 |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 6 | Tableau de bord | Terminé | 10/12/26 |
+| 7 | Profil et paramètres | Terminé | 11/12/26 |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/26 |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -154,45 +154,60 @@ Suppression logique sur les produits, les clients et les visites. Suppression d�
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 10/12/26 | les deux |
+| Chiffre d'affaires | [x] | 10/12/26 | les deux |
+| Commandes en attente | [x] | 10/12/26 | les deux |
+| Choix de la période | [x] | 10/12/26 | ETU 2 |
+| Graphique d'évolution adapté à la donnée | [x] | 10/12/26 | ETU 1 |
+| Totaux identiques à ceux des listes | [x] | 10/12/26 | les deux |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Diagramme en batons vertical et horizontal. Vertical pour le chiffre d'affaires par période (jour ou mois) et horizontal pour le CA par catégorie de services. Ce type de graphique met bien en évidence l'évolution nette sur les périodes et permet de distinguer à première vue les changements (augmentation ou diminution) rencontrés.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT o.visit_date AS period,
+       SUM(l.quantity * l.unit_price) AS amount
+FROM orders o
+JOIN order_lines l ON l.order_id = o.id
+WHERE o.status = 'paid'
+   AND o.visit_date BETWEEN ? AND ?
+GROUP BY period;
+
+SELECT  c.name AS category,
+        COALESCE(SUM(l.quantity * lunit_price), 0) AS amount
+FROM categories c
+LEFT JOIN products p ON p.category_id = c.id
+LEFT JOIN order_lines l ON l.product_id = p.id
+    AND l.order_id IN (SELECT id FROM orders WHERE status = 'paid' AND visit_date BETWEEN ? AND ?)
+GROUP BY c.id, c.name
+ORDER BY amount DESC, c.name
 ```
 
 ---
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** connecté en tant qu'utilisateur (Fanja), nous avons ajouté avec les outils du navigateur un champ `role=admin` au formulaire du profil. Le nom et l'e-mail sont enregistrés, mais le rôle reste « user » en base et `/admin/users` répond toujours 403 : le contrôleur ne lit que `name` et `email`, et la requête SQL ne contient pas la colonne `role`
 
 ---
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
 - [x] Retour arrière et rafraîchissement sans perte de contexte
 - [x] Message de succès et d'erreur après chaque action
 - [x] Indicateur de chargement ou retour visuel après une action
 - [x] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
+- [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Listes des visites, propriétaires et catalogue, fiche détails visite, propriétaire et offre 
 
 ---
 
@@ -212,22 +227,22 @@ Suppression logique sur les produits, les clients et les visites. Suppression d�
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Maquettes et charte ajoutées au dépôt
+- [] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
 
@@ -261,9 +276,11 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 08/12/26 | … | Étapes 1 et 2 : catalogue, passages et lignes | Étapes 3 à 10 | Choix du stock ; erreurs 500 sur les refus 403 |
-| 08/12/26 | … | Étapes 3 et 4 : tri, filtres, pagination, formulaires | Étapes 5 à 10 | Conflit de fusion poussé par erreur |
-| 08/12/26 | … | Étape 5 : suppressions et corbeille | Étapes 6 à 10 | … |
+| 08/12/26 | 1h30 | Étapes 1 et 2 : catalogue, passages et lignes | Étapes 3 à 10 | Choix du stock ; erreurs 500 sur les refus 403 |
+| 08/12/26 | 1h30 | Étapes 3 et 4 : tri, filtres, pagination, formulaires | Étapes 5 à 10 | Conflit de fusion poussé par erreur |
+| 08/12/26 | 1h | Étape 5 : suppressions et corbeille | Étapes 6 à 10 | … |
+| 10/12/26 | 45 min | Étape 6 : dashboard | Étapes 6 à 10 | … |
+
 
 ---
 

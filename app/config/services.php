@@ -26,6 +26,7 @@ use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use flight\Session;
 use Tracy\Debugger;
+use Tracy\ILogger;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFunction;
@@ -51,7 +52,7 @@ if ($config->isDebug()) {
 Debugger::$logDirectory = $logDir;
 Debugger::$strictMode = true;
 
-if (Debugger::$showBar === true && PHP_SAPI !== 'cli' && class_exists(TracyExtensionLoader::class)) {
+if ($config->isDebug() && PHP_SAPI !== 'cli' && class_exists(TracyExtensionLoader::class)) {
     new TracyExtensionLoader($app);
 }
 
@@ -102,6 +103,15 @@ $app->map('notFound', function () use ($app, $twig) {
     $app->response()->clearBody()->status(404)->write($twig->render('errors/404.twig'))->send();
 });
 
+$app->map('error', function (\Throwable $e) use ($app, $twig){
+    Debugger::log($e, ILogger::EXCEPTION);
+    $app->response()->clearBody()->status(500)->write($twig->render('errors/500.twig'))->send();
+});
+
+$app->map('badRequest', function () use ($app, $twig){
+    $app->halt(400, $twig->render('errors/400.twig'));
+});
+
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
@@ -121,6 +131,26 @@ $session = new Session($sessionOptions);
 
 $csrf = new Csrf($session);
 $flash = new Flash($session);
+
+$twig->addFunction(new TwigFunction('remember_list', function (string $name) use ($app, $session): string {
+    $session->set('list_url.' . $name, $app->request()->url);
+    return '';
+}));
+$twig->addFunction(new TwigFunction('list_url', function (string $name) use ($session): string {
+    $url = ltrim((string) $session->get('list_url.' . $name), '/');
+    return str_starts_with($url, $name) ? $url : $name;
+}));
+
+// Chemin courant sans base_url ni query string, pour marquer l'onglet actif du menu
+$twig->addFunction(new TwigFunction('current_path', function () use ($app, $config): string {
+    $path = (string) parse_url((string) $app->request()->url, PHP_URL_PATH);
+    $base = rtrim((string) parse_url($config->baseUrl(), PHP_URL_PATH), '/');
+    if ($base !== '' && str_starts_with($path, $base)) {
+        $path = substr($path, strlen($base));
+    }
+    return trim($path, '/');
+}));
+
 $formToken = new FormToken($session);
 
 $twig->addGlobal('csrf_token', ($csrf->token()));

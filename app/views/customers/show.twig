@@ -1,38 +1,64 @@
 {% extends 'layout.twig' %}
+{% import 'partials/breadcrumb.twig' as bc %}
 
-{% block title %}{{ customer.last_name }} {{ customer.first_name }}{% endblock %}
+{% set fullName = customer.last_name ~ (customer.first_name ? ' ' ~ customer.first_name : '') %}
+
+{% block title %}{{ fullName }}{% endblock %}
 
 {% block body %}
-    <div class="card">
-        <h1>{{ customer.last_name }} {{ customer.first_name }}</h1>
-        <p>Téléphone : {{ customer.phone }}</p>
-        <p>E-mail : {{ customer.email ?: '—' }}</p>
-        <p>Adresse : {{ customer.address ?: '—' }}</p>
-        <p class="muted">Ajouté le {{ customer.created_at|date('d/m/Y') }}</p>
+    {{ bc.trail([
+        {label: 'Propriétaires', url: list_url('customers')},
+        {label: fullName}
+    ]) }}
 
-        <p>
-            <a href="{{ base_url }}customers/{{ customer.id }}/edit" class="btn btn-secondary">Modifier</a>
-            <a href="{{ base_url }}orders/new?customer={{ customer.id }}" class="btn">Nouveau passage</a>
-            {% if current_user() and current_user().role == 'manager' %}
-                <a href="{{ base_url }}customers/{{ customer.id }}/delete" class="btn btn-danger">Supprimer</a>
+    <div class="page-head">
+        <div>
+            <h1>{{ fullName }}</h1>
+            <p class="muted">Client depuis le {{ customer.created_at|date('d/m/Y') }}</p>
+        </div>
+        <a href="{{ base_url }}orders/new?customer={{ customer.id }}" class="btn">+ Nouveau passage</a>
+    </div>
+
+    <div class="grid grid-2">
+        <section class="card" aria-labelledby="coords">
+            <h2 id="coords">Coordonnées</h2>
+            <dl class="details">
+                <dt>Téléphone</dt>
+                <dd><a href="tel:{{ customer.phone|replace({' ': ''}) }}">{{ customer.phone }}</a></dd>
+                <dt>E-mail</dt>
+                <dd>{% if customer.email %}<a href="mailto:{{ customer.email }}">{{ customer.email }}</a>{% else %}—{% endif %}</dd>
+                <dt>Adresse</dt>
+                <dd>{{ customer.address ?: '—' }}</dd>
+            </dl>
+
+            <div class="actions">
+                <a href="{{ base_url }}customers/{{ customer.id }}/edit" class="btn btn-secondary">Modifier</a>
+                {% if current_user() and current_user().role == 'manager' %}
+                    <a href="{{ base_url }}customers/{{ customer.id }}/delete" class="btn btn-danger">Supprimer</a>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="pets">
+            <h2 id="pets">Animaux</h2>
+            {% if animals is empty %}
+                <p class="muted">Aucun animal enregistré.</p>
+            {% else %}
+                <ul class="pet-list">
+                    {% for a in animals %}
+                        <li>
+                            <span class="pet-icon" aria-hidden="true"></span>
+                            <span>
+                                <span class="pet-name">{{ a.name }}</span><br>
+                                <span class="pet-meta">{{ a.species }}{% if a.breed is defined and a.breed %} · {{ a.breed }}{% endif %}</span>
+                            </span>
+                            {% if a.is_primary %}<span class="badge badge-accent">Contact principal</span>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
             {% endif %}
-            <a href="{{ base_url }}customers">Retour à la liste</a>
-        </p>
+        </section>
     </div>
 
-    <div class="card">
-        <h2>Animaux</h2>
-        {% if animals is empty %}
-            <p>Aucun animal enregistré.</p>
-        {% else %}
-            <ul>
-                {% for a in animals %}
-                    <li>
-                        {{ a.name }} ({{ a.species }})
-                        {% if a.is_primary %}<span class="badge">contact principal</span>{% endif %}
-                    </li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-    </div>
+    <p><a href="{{ base_url }}{{ list_url('customers') }}">‹ Retour à la liste</a></p>
 {% endblock %}

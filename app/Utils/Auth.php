@@ -33,7 +33,7 @@ class Auth
 
     public function logout(): void
     {
-        $this->session->delete(self::KEY);
+        $this->session->clear();
         $this->session->regenerate(true);
         $this->current = null;
     }

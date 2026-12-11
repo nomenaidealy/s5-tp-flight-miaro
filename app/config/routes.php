@@ -15,9 +15,11 @@ use App\Controller\CustomerController;
 use App\Controller\ProductController;
 use App\Controller\OrderController;
 use App\Controller\HomeController;
+use App\Controller\ProfileController ;
 use App\Controller\RegisterController;
 use App\Controller\TrashController;
 use App\Middleware\RoleMiddleware;
+use App\Controller\DashboardController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\Auth;
 use flight\net\Router;
@@ -31,6 +33,11 @@ $logged  = new RoleMiddleware($app, $auth, $twigEnv);
 
 $router->group('', function (Router $router) use ($staff, $manager, $admin, $logged) {
     $router->get('/', [HomeController::class, 'index']);
+    $router->get('/dashboard', [DashboardController::class, 'index'])->addMiddleware($staff);
+
+    $router->get('/profile', [ProfileController::class, 'show'])->addMiddleware($logged);
+    $router->post('/profile/info', [ProfileController::class, 'updateInfo'])->addMiddleware($logged);
+    $router->post('/profile/password', [ProfileController::class, 'updatePassword'])->addMiddleware($logged);
 
     // Authentification
     $router->get('/register', [RegisterController::class, 'show']);
@@ -41,9 +48,10 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
 
     // Propriétaires : réservé aux rôles user et manager
     $router->group('/customers', function (Router $router) use ($manager) {
-        $router->get('', [CustomerController::class, 'index']);
+        $router->get('', [CustomerController::class, 'index']); 
         $router->post('', [CustomerController::class, 'store']);
         $router->get('/new', [CustomerController::class, 'create']);
+        $router->get('/search', [CustomerController::class, 'search']);
         $router->get('/@id:[0-9]+', [CustomerController::class, 'show']);
         $router->get('/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
         $router->post('/@id:[0-9]+/edit', [CustomerController::class, 'update']);

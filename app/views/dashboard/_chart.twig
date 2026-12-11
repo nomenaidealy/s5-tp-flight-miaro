@@ -1,0 +1,147 @@
+{# Montant court pour les axes : 150 k, 1,2 M #}
+{% macro short(amount) %}
+    {%- if amount >= 1000000 -%}
+        {{ (amount / 1000000)|number_format(amount % 1000000 == 0 ? 0 : 1, ',', ' ') }} M
+    {%- elseif amount >= 1000 -%}
+        {{ (amount / 1000)|number_format(0, ',', ' ') }} k
+    {%- else -%}
+        {{ amount }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro fmt(period, unit) %}{{ (unit == 'month' ? period ~ '-01' : period)|date(unit == 'month' ? 'm/Y' : 'd/m') }}{% endmacro %}
+
+{# Libellé d'axe court : 11/26 pour un mois, 05/12 pour un jour #}
+{% macro tick(period, unit) %}{{ (unit == 'month' ? period ~ '-01' : period)|date(unit == 'month' ? 'm/y' : 'd/m') }}{% endmacro %}
+
+{#
+    Histogramme du chiffre d'affaires payé par jour ou par mois.
+    Graduations « rondes » (1, 2, 2,5 ou 5 × 10ⁿ), meilleure période en accent.
+    Sur mobile, le graphique garde une largeur minimale et défile horizontalement
+    pour que le texte reste lisible.
+#}
+{% macro bars(points, unit) %}
+    {% set width = 900 %}
+    {% set height = 300 %}
+    {% set left = 64 %}
+    {% set right = 12 %}
+    {% set top = 28 %}
+    {% set plot = 220 %}
+    {% set count = points|length %}
+    {% set amounts = points|map(p => p.amount) %}
+    {% set max = max(amounts|merge([0])) %}
+
+    {# Pas de graduation : premier pas « rond » qui couvre le maximum en 4 intervalles #}
+    {% set step = 1000 %}
+    {% for s in [1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000, 250000, 500000, 1000000, 2000000, 2500000, 5000000, 10000000, 20000000, 25000000, 50000000] %}
+        {% if step < max / 4 %}{% set step = s %}{% endif %}
+    {% endfor %}
+    {% set scaleMax = step * 4 %}
+
+    {% set slot = (width - left - right) / max(count, 1) %}
+    {% set barWidth = min(slot * 0.68, 48) %}
+    {#
+        Dates sous l'axe : un libellé (« 24/11 ») occupe environ 52 unités.
+        1. chaque barre non nulle reçoit sa date en priorité ;
+        2. on complète avec des dates régulières, sans jamais chevaucher.
+    #}
+    {% set minGap = max((52 / slot)|round(0, 'ceil'), 1) %}
+    {% set every = max(minGap, (count / 12)|round(0, 'ceil')) %}
+    {% set labeled = [] %}
+    {% for i, p in points %}
+        {% if p.amount > 0 and labeled|filter(j => (j - i)|abs < minGap) is empty %}
+            {% set labeled = labeled|merge([i]) %}
+        {% endif %}
+    {% endfor %}
+    {% for i, p in points %}
+        {% if (i % every == 0 or i == count - 1) and labeled|filter(j => (j - i)|abs < minGap) is empty %}
+            {% set labeled = labeled|merge([i]) %}
+        {% endif %}
+    {% endfor %}
+    {% set best = max > 0 ? points|filter(p => p.amount == max)|first : null %}
+    {% set first = points|first %}
+    {% set last = points|last %}
+
+    <figure class="chart">
+        <div class="chart-scroll{{ count > 14 ? ' chart-scroll-wide' : '' }}">
+            <svg
+                viewBox="0 0 {{ width }} {{ height }}"
+                role="img"
+                aria-label="Chiffre d'affaires payé du {{ _self.fmt(first.period, unit) }} au {{ _self.fmt(last.period, unit) }}{% if best %}, maximum {{ max|number_format(0, ',', ' ') }} Ar le {{ _self.fmt(best.period, unit) }}{% else %}, aucune recette{% endif %}"
+            >
+                {# Graduations horizontales #}
+                {% for k in 0..4 %}
+                    {% set y = top + plot - k / 4 * plot %}
+                    <line class="{{ k == 0 ? 'chart-axis' : 'chart-grid' }}" x1="{{ left }}" y1="{{ y }}" x2="{{ width - right }}" y2="{{ y }}"></line>
+                    <text class="chart-tick" x="{{ left - 10 }}" y="{{ y + 4 }}" text-anchor="end">{{ _self.short(step * k) }}</text>
+                {% endfor %}
+
+                {% for p in points %}
+                    {% set h = p.amount / scaleMax * plot %}
+                    {% set x = left + loop.index0 * slot + (slot - barWidth) / 2 %}
+                    {% set isBest = best and p.period == best.period %}
+                    {% if p.amount > 0 %}
+                        <rect class="chart-bar{{ isBest ? ' chart-bar-best' : '' }}" x="{{ x|round(1) }}" y="{{ (top + plot - h)|round(1) }}" width="{{ barWidth|round(1) }}" height="{{ max(h, 2)|round(1) }}" rx="3">
+                            <title>{{ _self.fmt(p.period, unit) }} : {{ p.amount|number_format(0, ',', ' ') }} Ar</title>
+                        </rect>
+                    {% endif %}
+                    {% if isBest %}
+                        <text class="chart-value" x="{{ (x + barWidth / 2)|round(1) }}" y="{{ (top + plot - h - 8)|round(1) }}" text-anchor="middle">{{ _self.short(p.amount) }}</text>
+                    {% endif %}
+                    {% set cx = (x + barWidth / 2)|round(1) %}
+                    {% set hasLabel = loop.index0 in labeled %}
+                    {# Repère sous chaque période ; plus long quand la date est affichée #}
+                    <line class="chart-mark{{ hasLabel ? ' chart-mark-labeled' : '' }}" x1="{{ cx }}" y1="{{ top + plot }}" x2="{{ cx }}" y2="{{ top + plot + (hasLabel ? 6 : 4) }}"></line>
+                    {% if hasLabel %}
+                        <text class="chart-label{{ p.amount > 0 ? ' chart-label-data' : '' }}" x="{{ cx }}" y="{{ top + plot + 24 }}" text-anchor="middle">{{ _self.tick(p.period, unit) }}</text>
+                    {% endif %}
+                {% endfor %}
+            </svg>
+        </div>
+        <figcaption class="chart-legend">
+            <span><span class="swatch" aria-hidden="true"></span>Chiffre d'affaires payé (Ar)</span>
+            {% if best %}<span><span class="swatch swatch-best" aria-hidden="true"></span>Meilleur{{ unit == 'month' ? ' mois' : ' jour' }} : {{ max|number_format(0, ',', ' ') }} Ar</span>{% endif %}
+        </figcaption>
+
+        <details>
+            <summary>Voir les valeurs</summary>
+            <table class="table">
+                <thead><tr><th>{{ unit == 'month' ? 'Mois' : 'Jour' }}</th><th class="num">Chiffre d'affaires payé</th></tr></thead>
+                <tbody>
+                    {% for p in points %}
+                        <tr><td>{{ _self.fmt(p.period, unit) }}</td><td class="num">{{ p.amount|number_format(0, ',', ' ') }} Ar</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </details>
+    </figure>
+{% endmacro %}
+
+{#
+    Répartition par catégorie : liste HTML (texte à taille normale sur tous
+    les écrans), avec une barre proportionnelle en SVG (largeur en %, pas de
+    style en ligne à cause de la CSP).
+#}
+{% macro categories(rows) %}
+    {% set max = max(rows|map(r => r.amount)|merge([1])) %}
+    {% set total = rows|reduce((sum, r) => sum + r.amount, 0) %}
+
+    <figure class="chart">
+        <ol class="cat-chart" aria-label="Chiffre d'affaires payé par catégorie">
+            {% for r in rows %}
+                {% set share = total > 0 ? (r.amount / total * 100)|round : 0 %}
+                <li class="cat-row">
+                    <span class="cat-name">{{ r.category }}</span>
+                    <span class="cat-amount">{{ r.amount|number_format(0, ',', ' ') }} Ar <span class="cat-share">{{ share }} %</span></span>
+                    <svg class="cat-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        <rect class="cat-track" x="0" y="0" width="100" height="10"></rect>
+                        {% if r.amount > 0 %}
+                            <rect class="cat-fill{{ loop.first and r.amount == max ? ' cat-fill-best' : '' }}" x="0" y="0" width="{{ max(r.amount / max * 100, 1)|round(1) }}" height="10"></rect>
+                        {% endif %}
+                    </svg>
+                </li>
+            {% endfor %}
+        </ol>
+        <figcaption class="chart-total">Total : <strong>{{ total|number_format(0, ',', ' ') }} Ar</strong></figcaption>
+    </figure>
+{% endmacro %}

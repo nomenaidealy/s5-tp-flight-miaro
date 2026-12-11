@@ -1,5 +1,6 @@
 {% extends 'layout.twig' %}
 {% import 'partials/sort.twig' as s %}
+{% import 'partials/pagination.twig' as pager %}
 
 {% set labels = {open: 'Brouillon', done: 'À régler', paid: 'Payé', cancelled: 'Annulé'} %}
 {% set path = base_url ~ 'orders' %}
@@ -8,111 +9,119 @@
 {% block title %}Passages{% endblock %}
 
 {% block body %}
-    <div class="card">
+{{ remember_list('orders') }}
+<div class="page-head">
+    <div>
         <h1>Passages</h1>
-        <p><a class="btn" href="{{ base_url }}orders/new">Nouveau passage</a></p>
+        <p class="muted">Visites à la clinique, actes réalisés et règlements.</p>
+    </div>
+    <a class="btn" href="{{ base_url }}orders/new">+ Nouveau passage</a>
+</div>
 
-        <form method="get" action="{{ path }}" class="filters" role="search">
-            <div class="field">
+<div class="card">
+    <form method="get" action="{{ path }}" class="filters" role="search">
+        <div class="filters-main">
+            <div class="field field-search">
                 <label for="q">Recherche</label>
                 <input
                     type="search"
                     id="q"
                     name="q"
                     value="{{ filters.q }}"
-                    placeholder="Propriétaire ou n° de passage"
+                    placeholder="Propriétaire ou n°"
                     data-live-search
                     {% if filters.q %}autofocus{% endif %}
                 >
             </div>
-            <div class="field">
-                <label for="status">Statut</label>
-                <select id="status" name="status">
-                    <option value="">Tous</option>
-                    {% for key, label in labels %}
-                        <option value="{{ key }}" {% if filters.status == key %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="field">
-                <label for="from">Du</label>
-                <input type="date" id="from" name="from" value="{{ filters.from }}">
-            </div>
-            <div class="field">
-                <label for="to">Au</label>
-                <input type="date" id="to" name="to" value="{{ filters.to }}">
-            </div>
-            <div class="field">
-                <label for="per_page">Par page</label>
-                <select id="per_page" name="per_page">
-                    {% for n in [10, 20, 50, 100] %}
-                        <option value="{{ n }}" {% if perPage == n %}selected{% endif %}>{{ n }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <input type="hidden" name="sort" value="{{ sort }}">
-            <input type="hidden" name="dir" value="{{ dir }}">
-            <div class="actions">
-                <button type="submit">Filtrer</button>
-                {% if filtered %}<a href="{{ path }}">Effacer les filtres</a>{% endif %}
-            </div>
+            {% set more = (filters.status ? 1 : 0) + (filters.from ? 1 : 0) + (filters.to ? 1 : 0) + (perPage != 20 ? 1 : 0) %}
+            <button type="button" class="btn-secondary filters-toggle" aria-controls="orders-filters" aria-expanded="{{ more > 0 ? 'true' : 'false' }}" data-filters-toggle>
+                Filtres{% if more > 0 %} <span class="count"><span class="sr-only">(</span>{{ more }}<span class="sr-only"> actif{{ more > 1 ? 's' : '' }})</span></span>{% endif %}
+            </button>
+        </div>
+        <div class="filters-more{{ more > 0 ? ' is-open' : '' }}" id="orders-filters">
+        <div class="field">
+            <label for="status">Statut</label>
+            <select id="status" name="status">
+                <option value="">Tous</option>
+                {% for key, label in labels %}
+                    <option value="{{ key }}" {% if filters.status == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="per_page">Par page</label>
+            <select id="per_page" name="per_page">
+                {% for n in [10, 20, 50, 100] %}
+                    <option value="{{ n }}" {% if perPage == n %}selected{% endif %}>{{ n }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="from">Du</label>
+            <input type="date" id="from" name="from" value="{{ filters.from }}">
+        </div>
+        <div class="field">
+            <label for="to">Au</label>
+            <input type="date" id="to" name="to" value="{{ filters.to }}">
+        </div>
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="dir" value="{{ dir }}">
+        <div class="actions">
+            <button type="submit">Filtrer</button>
+            {% if filtered %}<a href="{{ path }}" class="btn btn-link">Effacer les filtres</a>{% endif %}
+        </div>
+        </div>
         </form>
 
-        {% if result.items is empty %}
-            <div class="empty" role="status">
-                <p><strong>Aucun passage ne correspond à ces critères.</strong></p>
-                {% if filtered %}
-                    <p>Essayez une autre période ou un autre statut.</p>
-                    <p><a href="{{ path }}" class="btn btn-secondary">Effacer les filtres</a></p>
-                {% else %}
-                    <p>Commencez par enregistrer un passage.</p>
-                {% endif %}
-            </div>
-        {% else %}
-            <p class="muted" role="status">
-                {{ result.total }} passage{{ result.total > 1 ? 's' : '' }}
+    {% if result.items is empty %}
+        <div class="empty" role="status">
+            <h2>Aucun passage ne correspond à ces critères.</h2>
+            {% if filtered %}
+                <p>Essayez une autre période ou un autre statut.</p>
+                <a href="{{ path }}" class="btn btn-secondary">Effacer les filtres</a>
+            {% else %}
+                <p>Commencez par enregistrer un passage.</p>
+                <a href="{{ base_url }}orders/new" class="btn">Nouveau passage</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="result-meta" role="status">
+            <span>
+                <strong>{{ result.total }}</strong> passage{{ result.total > 1 ? 's' : '' }}
                 {%- if filters.status %} · {{ labels[filters.status]|lower }}{% endif %}
                 {%- if filters.q %} · « {{ filters.q }} »{% endif %}
-            </p>
+            </span>
+            <span>Montant total : <strong>{{ totals.amount|number_format(0, ',', ' ') }} Ar</strong></span>
+        </div>
 
-            <table class="table">
-                <thead>
+        <table class="table table-stack">
+            <thead>
+                <tr>
+                    {{ s.th('N°', 'id', sort, dir, query, path) }}
+                    {{ s.th('Date', 'date', sort, dir, query, path) }}
+                    {{ s.th('Propriétaire', 'customer', sort, dir, query, path) }}
+                    <th>Créé par</th>
+                    {{ s.th('Total', 'total', sort, dir, query, path) }}
+                    {{ s.th('Statut', 'status', sort, dir, query, path) }}
+                    <th><span class="sr-only">Action</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in result.items %}
                     <tr>
-                        {{ s.th('N°', 'id', sort, dir, query, path) }}
-                        {{ s.th('Date', 'date', sort, dir, query, path) }}
-                        {{ s.th('Propriétaire', 'customer', sort, dir, query, path) }}
-                        <th>Créé par</th>
-                        {{ s.th('Total', 'total', sort, dir, query, path) }}
-                        {{ s.th('Statut', 'status', sort, dir, query, path) }}
-                        <th><span class="sr-only">Action</span></th>
+                        <td class="cell-title">N° {{ o.id }}</td>
+                        <td data-label="Date">{{ o.visit_date|date('d/m/Y') }}</td>
+                        <td data-label="Propriétaire">{{ o.customer_name }}</td>
+                        <td data-label="Créé par">{{ o.created_by_name }}</td>
+                        <td data-label="Total" class="num">{{ o.total|number_format(0, ',', ' ') }} Ar</td>
+                        <td data-label="Statut"><span class="badge badge-{{ o.status }}">{{ labels[o.status] ?? o.status }}</span></td>
+                        <td class="row-link"><a href="{{ base_url }}orders/{{ o.id }}">Voir<span class="sr-only"> le passage n° {{ o.id }}</span> ›</a></td>
                     </tr>
-                </thead>
-                <tbody>
-                    {% for o in result.items %}
-                        <tr>
-                            <td>{{ o.id }}</td>
-                            <td>{{ o.visit_date|date('d/m/Y') }}</td>
-                            <td>{{ o.customer_name }}</td>
-                            <td>{{ o.created_by_name }}</td>
-                            <td>{{ o.total|number_format(0, ',', ' ') }} Ar</td>
-                            <td><span class="badge">{{ labels[o.status] ?? o.status }}</span></td>
-                            <td><a href="{{ base_url }}orders/{{ o.id }}">Voir<span class="sr-only"> le passage n° {{ o.id }}</span></a></td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                {% endfor %}
+            </tbody>
+        </table>
 
-            {% if result.pages > 1 %}
-                <nav class="pagination" aria-label="Pagination">
-                    {% if result.page > 1 %}
-                        <a href="{{ path }}?{{ query|merge({page: result.page - 1})|url_encode }}" class="btn btn-secondary">Précédent</a>
-                    {% endif %}
-                    <span>Page {{ result.page }} sur {{ result.pages }}</span>
-                    {% if result.page < result.pages %}
-                        <a href="{{ path }}?{{ query|merge({page: result.page + 1})|url_encode }}" class="btn btn-secondary">Suivant</a>
-                    {% endif %}
-                </nav>
-            {% endif %}
-        {% endif %}
-    </div>
+        {{ pager.nav(result, path, query) }}
+    {% endif %}
+</div>
 {% endblock %}

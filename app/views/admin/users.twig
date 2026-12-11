@@ -3,11 +3,15 @@
 {% block title %}Comptes{% endblock %}
 
 {% block body %}
-<div class="card">
-    <h1>Comptes</h1>
-    <p class="muted">Gestion des rôles des utilisateurs</p>
+<div class="page-head">
+    <div>
+        <h1>Comptes</h1>
+        <p class="muted">Activez les nouveaux comptes et attribuez les rôles.</p>
+    </div>
+</div>
 
-    <table class="table">
+<div class="card">
+    <table class="table table-stack">
         <thead>
             <tr>
                 <th>Nom</th>
@@ -20,13 +24,13 @@
         {% for u in users %}
             {% set pending = not u.is_active and u.role is null %}
             <tr{% if pending %} class="pending"{% endif %}>
-                <td>
+                <td class="cell-title">
                     {{ u.name }}
-                    {% if pending %}<strong>(en attente)</strong>{% endif %}
+                    {% if pending %}<span class="badge badge-done">En attente</span>{% endif %}
                 </td>
-                <td>{{ u.email }}</td>
-                <td>{{ u.created_at|date('d/m/Y') }}</td>
-                <td>
+                <td data-label="E-mail">{{ u.email }}</td>
+                <td data-label="Inscrit le">{{ u.created_at|date('d/m/Y') }}</td>
+                <td class="cell-block">
                     {% if u.id == current_id %}
                         {{ roles[u.role] ?? '—' }} <span class="muted">(votre compte)</span>
                     {% else %}
@@ -39,11 +43,11 @@
                                     <option value="{{ key }}"{% if u.role == key %} selected{% endif %}>{{ label }}</option>
                                 {% endfor %}
                             </select>
-                            <label>
+                            <label class="check">
                                 <input type="checkbox" name="is_active" value="1"{% if u.is_active %} checked{% endif %}>
                                 Actif
                             </label>
-                            <button type="submit">Enregistrer</button>
+                            <button type="submit" class="btn-sm">Enregistrer</button>
                         </form>
                     {% endif %}
                 </td>

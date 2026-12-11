@@ -1,22 +1,38 @@
 {% extends 'layout.twig' %}
 {% import 'partials/sort.twig' as sorting %}
+{% import 'partials/pagination.twig' as pager %}
 
 {% block title %}Catalogue{% endblock %}
 
 {% block body %}
-<div class="card">
-    <h1>Catalogue</h1>
+{{ remember_list('products') }}
+{% set path = base_url ~ 'products' %}
+{% set isManager = current_user() and current_user().role == 'manager' %}
 
-    {% if current_user() and current_user().role == 'manager' %}
-        <p><a class="btn" href="{{ base_url }}products/new">Nouveau produit</a></p>
+<div class="page-head">
+    <div>
+        <h1>Catalogue des actes</h1>
+        <p class="muted">Consultations, soins, vaccins et produits facturables.</p>
+    </div>
+    {% if isManager %}
+        <a class="btn" href="{{ base_url }}products/new">+ Nouvel acte</a>
     {% endif %}
+</div>
 
-    <form method="get" action="{{ base_url }}products" class="filters" role="search">
-        <div class="field">
-            <label for="q">Recherche</label>
-            <input type="search" id="q" name="q" value="{{ filters.q }}" data-live-search
-                   placeholder="Nom de l'acte"{% if filters.q != '' %} autofocus{% endif %}>
+<div class="card">
+    <form method="get" action="{{ path }}" class="filters" role="search">
+        <div class="filters-main">
+            <div class="field field-search">
+                <label for="q">Recherche</label>
+                <input type="search" id="q" name="q" value="{{ filters.q }}" data-live-search
+                       placeholder="Nom de l'acte"{% if filters.q != '' %} autofocus{% endif %}>
+            </div>
+            {% set more = (filters.category ? 1 : 0) + (filters.state ? 1 : 0) + (perPage != 20 ? 1 : 0) %}
+            <button type="button" class="btn-secondary filters-toggle" aria-controls="products-filters" aria-expanded="{{ more > 0 ? 'true' : 'false' }}" data-filters-toggle>
+                Filtres{% if more > 0 %} <span class="count"><span class="sr-only">(</span>{{ more }}<span class="sr-only"> actif{{ more > 1 ? 's' : '' }})</span></span>{% endif %}
+            </button>
         </div>
+        <div class="filters-more{{ more > 0 ? ' is-open' : '' }}" id="products-filters">
 
         <div class="field">
             <label for="category">Catégorie</label>
@@ -51,51 +67,48 @@
         <input type="hidden" name="page" value="1">
 
         <div class="actions">
-            <button class="btn" type="submit">Filtrer</button>
+            <button type="submit">Filtrer</button>
             {% if hasFilter %}
-                <a href="{{ base_url }}products">Effacer les filtres</a>
+                <a href="{{ path }}" class="btn btn-link">Effacer les filtres</a>
             {% endif %}
         </div>
-    </form>
-
-    <p class="muted">{{ result.total }} produit{{ result.total > 1 ? 's' : '' }}</p>
+        </div>
+        </form>
 
     {% if result.items is empty %}
-        <p>Aucun produit ne correspond à ces critères.</p>
-        {% if hasFilter %}<p><a href="{{ base_url }}products">Effacer les filtres</a></p>{% endif %}
+        <div class="empty" role="status">
+            <h2>Aucun acte ne correspond à ces critères.</h2>
+            {% if hasFilter %}<a href="{{ path }}" class="btn btn-secondary">Effacer les filtres</a>{% endif %}
+        </div>
     {% else %}
-        <table class="table">
+        <p class="result-meta" role="status"><span><strong>{{ result.total }}</strong> acte{{ result.total > 1 ? 's' : '' }}</span></p>
+
+        <table class="table table-stack">
             <thead>
                 <tr>
-                    {{ sorting.th('Nom', 'name', sort, dir, query, base_url ~ 'products') }}
-                    {{ sorting.th('Catégorie', 'category', sort, dir, query, base_url ~ 'products') }}
-                    {{ sorting.th('Prix', 'price', sort, dir, query, base_url ~ 'products') }}
+                    {{ sorting.th('Nom', 'name', sort, dir, query, path) }}
+                    {{ sorting.th('Catégorie', 'category', sort, dir, query, path) }}
+                    {{ sorting.th('Prix', 'price', sort, dir, query, path) }}
                     <th>Statut</th>
-                    <th></th>
+                    <th><span class="sr-only">Action</span></th>
                 </tr>
             </thead>
             <tbody>
                 {% for p in result.items %}
                 <tr>
-                    <td>{{ p.name }}</td>
-                    <td>{{ p.category_name }}</td>
-                    <td>{{ p.unit_price|number_format(0, ',', ' ') }} Ar</td>
-                    <td>{% if p.is_active == 0 %}<span class="badge">Inactif</span>{% endif %}</td>
-                    <td><a href="{{ base_url }}products/{{ p.id }}">Voir</a></td>
+                    <td class="cell-title">{{ p.name }}</td>
+                    <td data-label="Catégorie">{{ p.category_name }}</td>
+                    <td data-label="Prix" class="nowrap">{{ p.unit_price|number_format(0, ',', ' ') }} Ar</td>
+                    <td data-label="Statut">
+                        {% if p.is_active == 0 %}<span class="badge badge-inactive">Inactif</span>{% else %}<span class="badge badge-paid">Actif</span>{% endif %}
+                    </td>
+                    <td class="row-link"><a href="{{ base_url }}products/{{ p.id }}">Voir<span class="sr-only"> {{ p.name }}</span> ›</a></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
 
-        <p class="muted">
-            {% if result.page > 1 %}
-                <a href="{{ base_url }}products?{{ query|merge({page: result.page - 1})|url_encode }}">Précédent</a>
-            {% endif %}
-            Page {{ result.page }} sur {{ result.pages }}
-            {% if result.page < result.pages %}
-                <a href="{{ base_url }}products?{{ query|merge({page: result.page + 1})|url_encode }}">Suivant</a>
-            {% endif %}
-        </p>
+        {{ pager.nav(result, path, query) }}
     {% endif %}
 </div>
 {% endblock %}
