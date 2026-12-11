@@ -54,4 +54,33 @@ class UserModelTest extends TestCase
         $this->assertSame(1, (int) $user['is_active']);
         $this->assertSame('user', $user['role']);
     }
+
+    public function testUpdateProfileDoesNotTouchRole(): void
+    {
+        $id = (int) $this->users->findByEmail('accueil@miaro.mg')['id'];
+
+        $this->users->updateProfile($id, 'Fanja R.', 'Fanja@Miaro.mg');
+
+        $user = $this->users->find($id);
+        $this->assertSame('Fanja R.', $user['name']);
+        $this->assertSame('fanja@miaro.mg', $user['email']);
+        $this->assertSame('user', $user['role']);
+    }
+
+    public function testEmailTakenIgnoresOwnAccount(): void
+    {
+        $id = (int) $this->users->findByEmail('accueil@miaro.mg')['id'];
+
+        $this->assertFalse($this->users->emailTaken('accueil@miaro.mg', $id));
+        $this->assertTrue($this->users->emailTaken('VETO@miaro.mg', $id));
+    }
+
+    public function testUpdatePassword(): void
+    {
+        $id = (int) $this->users->findByEmail('accueil@miaro.mg')['id'];
+
+        $this->users->updatePassword($id, password_hash('nouveau123', PASSWORD_DEFAULT));
+
+        $this->assertTrue(password_verify('nouveau123', $this->users->find($id)['password_hash']));
+    }
 }
