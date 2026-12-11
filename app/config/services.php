@@ -52,7 +52,7 @@ if ($config->isDebug()) {
 Debugger::$logDirectory = $logDir;
 Debugger::$strictMode = true;
 
-if (Debugger::$showBar === true && PHP_SAPI !== 'cli' && class_exists(TracyExtensionLoader::class)) {
+if ($config->isDebug() && PHP_SAPI !== 'cli' && class_exists(TracyExtensionLoader::class)) {
     new TracyExtensionLoader($app);
 }
 
@@ -105,11 +105,11 @@ $app->map('notFound', function () use ($app, $twig) {
 
 $app->map('error', function (\Throwable $e) use ($app, $twig){
     Debugger::log($e, ILogger::EXCEPTION);
-    $app->response()->clearBody()->status(400)->write($twig->render('errors/400.twig'))->send();
+    $app->response()->clearBody()->status(500)->write($twig->render('errors/500.twig'))->send();
 });
 
 $app->map('badRequest', function () use ($app, $twig){
-    $app->halt(400, $twig->render('errors/500.twig'));
+    $app->halt(400, $twig->render('errors/400.twig'));
 });
 
 // ---------------------------------------------------------------------------
