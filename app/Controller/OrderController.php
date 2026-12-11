@@ -13,6 +13,7 @@ use App\Utils\FormToken;
 use App\Utils\ListParams;
 use App\Validation\OrderValidator;
 use flight\Engine;
+use App\Utils\AuditLog;
 
 class OrderController
 {
@@ -26,6 +27,8 @@ class OrderController
     private Flash $flash;
     private FormToken $formToken;
     private OrderValidator $validator;
+        private AuditLog $audit;
+    
 
 
     public function __construct(
@@ -36,7 +39,8 @@ class OrderController
         Csrf $csrf,
         Flash $flash,
         FormToken $formToken,
-        OrderValidator $validator
+                OrderValidator $validator,
+        AuditLog $audit
     ) {
         $this->app       = $app;
         $this->orders    = $orders;
@@ -46,6 +50,7 @@ class OrderController
         $this->flash     = $flash;
         $this->formToken = $formToken;
         $this->validator = $validator;
+                $this->audit     = $audit;
     }
 
     public function index(): void
@@ -94,6 +99,7 @@ class OrderController
             'order'   => $order,
             'lines'   => $this->orders->lines($id),
             'canEdit' => $this->canEdit($order),
+                        'history' => $this->orders->history($id),
         ]);
     }
 
@@ -138,7 +144,16 @@ class OrderController
             return;
         }
 
-        $this->orders->setStatus($id, $status);
+                // setStatus revérifie la transition dans sa transaction (double envoi, deux onglets…)
+        if (!$this->orders->setStatus($id, $status, (int) $me['id'])) {
+            $this->flash->add('error', 'Changement de statut impossible.');
+            $this->app->redirect('/orders/' . $id);
+            return;
+        }
+
+        if ($status === 'cancelled') {
+            $this->audit->record('order.cancel', 'order', $id);
+        }
 
         $messages = [
             'done'      => 'Passage validé',
