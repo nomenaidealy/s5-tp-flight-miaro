@@ -14,7 +14,7 @@
  * the raw array and no $app. Skip full wiring in that CLI context.
  */
 
-use App\api\Reponse;
+use App\Api\Reponse;
 use App\Utils\Auth;
 use App\Utils\Config;
 use App\Utils\Csrf;
