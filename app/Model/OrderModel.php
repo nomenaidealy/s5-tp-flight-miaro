@@ -126,7 +126,7 @@ class OrderModel
         return $orderId;
     }
 
-    public function update(int $orderId, int $customerId, string $visitDate, array $lines): void
+    public function update(int $orderId, int $customerId, string $visitDate, array $lines): bool
     {
         $this->db->beginTransaction();
         try {
@@ -134,6 +134,12 @@ class OrderModel
                 "UPDATE orders SET customer_id = ?, visit_date = ?, updated_at = datetime('now') WHERE id = ?"
             );
             $stmt->execute([$customerId, $visitDate, $orderId]);
+
+            // Aucun passage avec cet id : on annule tout et on renvoie false
+            if ($stmt->rowCount() === 0) {
+                $this->db->rollBack();
+                return false;
+            }
 
             $kept = [];
             foreach ($lines as $line) {
@@ -155,6 +161,7 @@ class OrderModel
             }
 
             $this->db->commit();
+            return true;
         } catch (\Throwable $e) {
             $this->db->rollBack();
             throw $e;

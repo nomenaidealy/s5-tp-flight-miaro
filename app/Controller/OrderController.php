@@ -267,12 +267,16 @@ class OrderController
         }
 
         $data = $result['data'];
-        $this->orders->update((int) $order['id'], $data['customer_id'], $data['visit_date'], $data['lines']);
+        $saved = $this->orders->update((int) $order['id'], $data['customer_id'], $data['visit_date'], $data['lines']);
+
+        if (!$saved) {
+            $this->app->notFound();
+            return;
+        }
 
         $this->flash->add('success', 'Passage modifié.');
         $this->app->redirect('/orders/' . $order['id']);
     }
-
     private function editableOrder(int $id): ?array
     {
         $order = $this->orders->find($id);
