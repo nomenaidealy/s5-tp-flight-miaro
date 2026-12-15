@@ -99,6 +99,7 @@ $router->group('', function (Router $router) use ($staff, $manager, $admin, $log
         $router->post('/@id:[0-9]+/edit', [OrderController::class, 'update']);
         $router->post('/@id:[0-9]+/status', [OrderController::class, 'changeStatus']);
         $router->get('/@id:[0-9]+/cancel', [OrderController::class, 'confirmCancel'])->addMiddleware($manager);
+        $router->post('/@id:[0-9]+/delete', [OrderController::class, 'destroy'])->addMiddleware($manager);
     }, [$staff]);
 
     // Administration : administrateur seulement
