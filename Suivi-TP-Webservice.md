@@ -83,10 +83,71 @@ Content-Type: application/json
 {"erreur":"Route introuvable"}
 ```
 
+
 ### Partie 4 — POST / PUT / DELETE
 
+**POST : créer un passage**
+
+```bash
+curl -i -X POST http://localhost:8000/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id": 1, "created_by": 1, "visit_date": "2026-12-15", "lines": [{"product_id": 1, "quantity": 2}]}'; echo
 ```
-(commandes + codes de statut obtenus)
+
+```
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 09:04:25 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Location: /api/v1/orders/21
+Content-Type: application/json
+
+{"id":21,"customer_id":1,"created_by":1,"visit_date":"2026-12-15","status":"open","created_at":"2026-12-15 09:04:25","updated_at":"2026-12-15 09:04:25","customer_name":"Rakoto Jean","created_by_name":"Dr Hery Rasoanaivo","total":40000}
+```
+
+**PUT : modifier le passage et le valider**
+
+```bash
+curl -i -X PUT http://localhost:8000/api/v1/orders/21 \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id": 1, "visit_date": "2026-12-15", "status": "done", "lines": [{"product_id": 4, "quantity": 2}]}'; echo
+```
+
+```
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 09:08:54 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=aca2ed2cfc; expires=Wed, 15 Dec 2027 15:08:54 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: PHPSESSID=b3a0803e394a26d83e689a3fac4be9fc; path=/; HttpOnly
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"id":21,"customer_id":1,"created_by":1,"visit_date":"2026-12-15","status":"done","created_at":"2026-12-15 09:04:25","updated_at":"2026-12-15 09:08:54","customer_name":"Rakoto Jean","created_by_name":"Dr Hery Rasoanaivo","total":50000}
+```
+
+**DELETE : supprimer le passage**
+
+```bash
+curl -i -X DELETE http://localhost:8000/api/v1/orders/21; echo
+```
+
+```
+HTTP/1.1 204 No Content
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 09:10:19 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=f65534ab34; expires=Wed, 15 Dec 2027 15:10:19 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: PHPSESSID=a916554ef31b78affcc38bf11c034634; path=/; HttpOnly
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-type: text/html; charset=UTF-8
 ```
 
 ### Partie 5 — Validation (400)
