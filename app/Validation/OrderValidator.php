@@ -8,18 +8,13 @@ class OrderValidator
 {
     private const MAX_LINES = 30;
 
-    /**
-     * @param array<string,mixed> $input
-     * @param callable(int):bool  $customerExists
-     * @param callable(int):bool  $productIsActive
-     * @param int[]               $allowedLineIds ids des lignes du passage en cours de modification
-     * @return array{data: array<string,mixed>, errors: array<string,string>}
-     */
+  
     public function validate(
         array $input,
         callable $customerExists,
         callable $productIsActive,
-        array $allowedLineIds = []
+        array $allowedLineIds = [],
+        ?callable $userExists = null
     ): array {
         $errors = [];
 
@@ -31,6 +26,18 @@ class OrderValidator
         }
         if ($customerId < 1 || !$customerExists($customerId)) {
             $errors['customer_id'] = 'Choisissez un propriétaire.';
+        }
+
+        // Auteur (API seulement : sur le web, il vient de la session)
+        $createdBy = 0;
+        if ($userExists !== null) {
+            $createdByRaw = $this->text($input['created_by'] ?? null);
+            if (ctype_digit($createdByRaw) && strlen($createdByRaw) <= 9) {
+                $createdBy = (int) $createdByRaw;
+            }
+            if ($createdBy < 1 || !$userExists($createdBy)) {
+                $errors['created_by'] = 'Choisissez un utilisateur valide.';
+            }
         }
 
         // Date
@@ -100,14 +107,16 @@ class OrderValidator
             }
         }
 
-        return [
-            'data'   => [
-                'customer_id' => $customerId,
-                'visit_date'  => $date,
-                'lines'       => $lines,
-            ],
-            'errors' => $errors,
+        $data = [
+            'customer_id' => $customerId,
+            'visit_date'  => $date,
+            'lines'       => $lines,
         ];
+        if ($userExists !== null) {
+            $data['created_by'] = $createdBy;
+        }
+
+        return ['data' => $data, 'errors' => $errors];
     }
 
     private function text($value): string
