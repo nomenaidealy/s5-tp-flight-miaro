@@ -106,7 +106,7 @@ $reponse = new Reponse($app);
 $app->map('notFound', function () use ($app, $twig, $reponse) {
     if (str_starts_with((string) $app->request()->url, '/api')) {
         $app->response()->clearBody();
-        $reponse->erreur('Route introuvable', 401);
+        $reponse->erreur('Route introuvable', 404);
         $app->response()->send();
         return;
     }
