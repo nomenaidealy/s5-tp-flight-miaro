@@ -30,6 +30,19 @@ class Reponse
         $this->app->json(['erreur' => $message], $code);
     }
 
+    public function erreurV2(string $codeErreur, string $message, int $httpCode, array $champs = []): void
+    {
+        $erreur = [
+            'code'    => $codeErreur,
+            'message' => $message,
+        ];
+        if ($champs !== []) {
+            $erreur['champs'] = $champs;
+        }
+
+        $this->app->json(['erreur' => $erreur], $httpCode);
+    }
+
     public function noContent(): void
     {
         $this->app->response()->clearBody()->status(204);

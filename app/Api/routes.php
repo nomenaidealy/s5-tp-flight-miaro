@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use App\Api\DeprecationMiddleware;
 use App\Api\V1\OrderControllerV1;
+use App\Api\V2\OrderControllerV2;
 use flight\net\Router;
 
 $router->group('/api/v1', function (Router $router): void {
