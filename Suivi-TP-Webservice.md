@@ -20,7 +20,7 @@
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | Fait | 15 |  |
-| 7 | Version 2 | À faire | | |
+| 7 | Version 2 | Fait | 45 | 198631d |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
@@ -97,8 +97,20 @@ Content-Type: application/json
 
 ### Partie 7 — Liste v2 avec pagination et filtre
 
-```
-(commande + réponse)
+```bash
+nathan@nathan-victus-16:~$ curl -i "http://localhost:8000/api/v2/orders?page=1&limite=5&status=paid"
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 09:07:32 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=64dba1b7f9c3b45ad11bc11680acac46; path=/; HttpOnly
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"data":[{"id":17,"customer_id":13,"customer_name":"Randriamanana Ony","created_by":2,"montant":{"valeur":25000,"devise":"MGA"},"status":"paid","date_visite":"2026-12-06"},{"id":14,"customer_id":11,"customer_name":"Rakotoarisoa Lova","created_by":2,"montant":{"valeur":60000,"devise":"MGA"},"status":"paid","date_visite":"2026-12-01"},{"id":12,"customer_id":9,"customer_name":"Ravelo Mialy","created_by":1,"montant":{"valeur":20000,"devise":"MGA"},"status":"paid","date_visite":"2026-11-27"},{"id":11,"customer_id":20,"customer_name":"Rabearisoa Fanilo","created_by":2,"montant":{"valeur":170000,"devise":"MGA"},"status":"paid","date_visite":"2026-11-24"},{"id":10,"customer_id":16,"customer_name":"Rakotovao Nomena","created_by":2,"montant":{"valeur":35000,"devise":"MGA"},"status":"paid","date_visite":"2026-11-21"}],"meta":{"page":1,"limite":5,"total":13}}
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
@@ -130,15 +142,15 @@ L'API renvoie un tableau vide avec le code HTTP ok et l'en-tête `Content-Type :
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+Parce que les deux versions manipulent les mêmes données à travers le model OrderModel : all() pour la v1 et search(), déjà utilisé par le web, pour la pagination et le filtre de la v2. Seule la couche de présentation (OrderPresenterV1 vs OrderPresenterV2) et le formatage du contrôleur diffèrent entre les deux versions
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+Dans un seul fichier applicatif : app/Validation/OrderValidator.php (méthode validate()). Comme les pages web (OrderController), l'API v1 (OrderControllerV1) et l'API v2 (OrderControllerV2) utilisent toutes ce même validateur, les mêmes règles s'appliquent partout
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Le paramètre de filtre facultatif ?status=, car les clients v1 qui ne l'envoient pas reçoivent toujours la même réponse. On ne l'a pas ajouté pour inciter les clients à migrer vers la v2 plutôt que de continuer à maintenir v1.
 
 ---
 
