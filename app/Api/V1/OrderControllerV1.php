@@ -9,6 +9,7 @@ use App\Model\CustomerModel;
 use App\Model\OrderModel;
 use App\Model\UserModel;
 use App\Validation\OrderValidator;
+use Flight;
 use flight\Engine;
 
 class OrderControllerV1
@@ -41,7 +42,8 @@ class OrderControllerV1
 
     public function index(): void
     {
-        $this->reponse->ok($this->orders->all());
+        $liste = array_map([OrderPresenterV1::class, 'present'], $this->orders->all());
+        $this->reponse->ok($liste);
     }
 
     public function show(string $id): void
@@ -52,7 +54,7 @@ class OrderControllerV1
             return;
         }
 
-        $this->reponse->ok($order);
+        $this->reponse->ok(OrderPresenterV1::present($order));
     }
 
     public function store(): void
@@ -82,7 +84,7 @@ class OrderControllerV1
             return;
         }
 
-        $this->reponse->created($order, '/api/v1/orders/' . $id);
+        $this->reponse->created(OrderPresenterV1::present($order), '/api/v1/orders/' . $id);
     }
 
     public function update(string $id): void
@@ -130,7 +132,7 @@ class OrderControllerV1
             return;
         }
 
-        $this->reponse->ok($order);
+        $this->reponse->ok(OrderPresenterV1::present($order));
     }
 
     public function destroy(string $id): void
@@ -150,7 +152,7 @@ class OrderControllerV1
      */
     private function readJson(): ?array
     {
-        $data = json_decode($this->app->request()->getBody(), true);
+        $data = Flight::json_decode($this->app->request()->getBody(), true);
 
         if (!is_array($data)) {
             $this->reponse->erreur('Corps JSON invalide', 400);
