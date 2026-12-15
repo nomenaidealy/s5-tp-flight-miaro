@@ -190,8 +190,25 @@ Content-Type: application/json
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
-```
-(commande + en-têtes reçus)
+```bash
+nathan@nathan-victus-16:~$ curl -i http://localhost:8000/api/v1/orders | head -n 12
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 09:36:14 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=1699a19a03a882ae609ff5b3c2d117ff; path=/; HttpOnly
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+100   4796   0   4796   0      0  1.52M      0                              0
+curl: Failed writing body
+
 ```
 
 ---
@@ -258,9 +275,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | PartieL | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| 7 | Antigravity (IA) | Implémenter `OrderPresenterV1`, `OrderPresenterV2`, `OrderControllerV2`, `tests/v1.sh` et les tests PHPUnit | Adaptée (suppression des commentaires superflus, branchement sur `OrderModel::supprimer()` et `OrderValidator` 5 paramètres) | `composer test` (178 tests OK), PHPStan niveau 8 (0 erreur) et `curl -i` CRUD v2 |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
