@@ -170,7 +170,7 @@ class OrderControllerV2
     /** @return array<string, mixed>|null */
     private function readJsonBody(): ?array
     {
-        $decoded = Flight::json_decode($this->app->request()->getBody(), true);
+        $decoded = json_decode($this->app->request()->getBody(), true);
         if (!is_array($decoded)) {
             $this->reponse->erreurV2('INVALID_JSON', 'Corps JSON invalide.', 400);
             return null;

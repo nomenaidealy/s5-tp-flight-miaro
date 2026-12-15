@@ -152,8 +152,22 @@ Content-type: text/html; charset=UTF-8
 
 ### Partie 5 — Validation (400)
 
-```
-(commande + réponse)
+```bash
+nathan@nathan-victus-16:~$ curl -i -X POST http://localhost:8000/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id":1,"created_by":9999,"visit_date":"2026-12-15","lines":[{"product_id":1,"quantity":1}]}'
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 09:23:36 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=04888ff5823a5e76cadefc3bb75bc5cc; path=/; HttpOnly
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"created_by : Choisissez un utilisateur valide."}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
