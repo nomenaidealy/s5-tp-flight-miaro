@@ -8,6 +8,7 @@ declare(strict_types=1);
  * @var \flight\net\Router $router
  */
 
+use App\Api\DeprecationMiddleware;
 use App\Api\V1\OrderControllerV1;
 use flight\net\Router;
 
@@ -17,4 +18,4 @@ $router->group('/api/v1', function (Router $router): void {
     $router->post('/orders', [OrderControllerV1::class, 'store']);
     $router->put('/orders/@id:[0-9]+', [OrderControllerV1::class, 'update']);
     $router->delete('/orders/@id:[0-9]+', [OrderControllerV1::class, 'destroy']);
-});
+}, [DeprecationMiddleware::class]);
