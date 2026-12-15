@@ -19,7 +19,7 @@
 | 3 | Codes HTTP et erreurs JSON | Fait | 30 | bf9cc8a |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 6 | Pourquoi versionner (exercice) | Fait | 15 |  |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
@@ -113,12 +113,12 @@ Content-Type: application/json
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | Un client qui utilise la version v1 ignore les nouveaux champs et utilise les champs existants |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Le client v1 ne trouve plus le champ `date_cmd` et obtient sûrement une erreur `undefined` |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | Cassant | Le client v1 attend un entier pour calculer ou afficher le montant, un objet casserait toute la logique |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Les appels v1 qui n'envoient pas ce paramètre reçoive toujours la même réponse qu'avant |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | Cassant | Le client v1 parcours la réponse comme un tableau |
+| 6 | Renvoyer 404 au lieu d'une liste vide | Cassant | Le statut 404 est interprété comme une erreur par le client v1 |
 
 ---
 
