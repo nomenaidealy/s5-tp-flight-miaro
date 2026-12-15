@@ -13,10 +13,10 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
-| 1 | Isoler le modèle | À faire | | |
-| 2 | Première route API v1 | À faire | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
+| 0 | Préparation | Fait | 0 | d724fb0 |
+| 1 | Isoler le modèle | Fait | 20 | bae8534 |
+| 2 | Première route API v1 | Fait | 30 | 12386a9 |
+| 3 | Codes HTTP et erreurs JSON | Fait | 30 | bf9cc8a |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
@@ -33,14 +33,54 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ### Partie 2 — `GET /api/v1/commandes`
 
-```
-(commande + réponse)
+```bash
+nathan@nathan-victus-16:~$ curl -i http://localhost:8000/api/v1/orders
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:15:16 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=d0730e070c905c4d671b34278878d845; path=/; HttpOnly
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+[{"id":20,"customer_id":24,"created_by":2,"visit_date":"2026-12-11","status":"open","created_at":"2026-12-11 09:03:01","updated_at":"2026-12-11 09:03:01","customer_name":"Razafindrabe Mirana","created_by_name":"Fanja Rakotomalala","total":40000}, ...]
 ```
 
 ### Partie 3 — 404 JSON
 
+```bash
+nathan@nathan-victus-16:~$ curl -i http://localhost:8000/api/v1/orders/99999
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:16:26 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=180ead0b87b45319dc7d9c2687b89d50; path=/; HttpOnly
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"Passage introuvable"}
 ```
-(commande + réponse)
+
+```bash
+nathan@nathan-victus-16:~$ curl -i http://localhost:8000/api/v1/inconnu 
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:20:45 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=6f2f511285f32c317bc3841ca02cc243; path=/; HttpOnly
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
@@ -86,7 +126,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+L'API renvoie un tableau vide avec le code HTTP ok et l'en-tête `Content-Type : application/json`. Donc oui, c'est bien du JSON valide.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
@@ -119,7 +159,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
+| 2 | Le sujet mentionne de charger le nouveau fichier de routage dans `index.php` | Charger plutôt les nouvelles routes dans `bootstrap.php` qui lance `$app->start()` |
 | | | |
 | | | |
 
@@ -129,7 +169,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 L'IA est autorisée. Notez chaque usage significatif.
 
-| Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
+| PartieL | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
 | | | | | |
 | | | | | |
