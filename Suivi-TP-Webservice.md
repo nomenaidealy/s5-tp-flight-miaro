@@ -17,12 +17,12 @@
 | 1 | Isoler le modèle | Fait | 20 | bae8534 |
 | 2 | Première route API v1 | Fait | 30 | 12386a9 |
 | 3 | Codes HTTP et erreurs JSON | Fait | 30 | bf9cc8a |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 4 | POST, PUT, DELETE | Fait | 25 | 3f0dc91|
+| 5 | Validation et format d'erreur v1 | Fait | 15 | bae8534 |
 | 6 | Pourquoi versionner (exercice) | Fait | 15 |  |
 | 7 | Version 2 | Fait | 45 | 198631d |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
+| 8 | Dépréciation de la v1 | Fait | 10  | 1c5d6b8|
+| 9 | Documentation | Fait | 10 | 9352230 |
 | 10 | Facultatif | À faire | | |
 
 ---
