@@ -417,4 +417,5 @@ class OrderController
         $this->flash->add('success', 'Passage supprimé.');
         $this->app->redirect('/orders');
     }
+    
 }
