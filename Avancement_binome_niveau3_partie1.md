@@ -162,7 +162,7 @@ L'usage unique (colonne `used_at`, et toute nouvelle demande invalide les ancien
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/nomenaidealy/s5-tp-flight-miaro/commit/d724fb0a31b2aa9e96f8ed090f023ec729f8aa08**
 
 ---
 

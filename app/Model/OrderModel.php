@@ -355,4 +355,24 @@ class OrderModel
 
         return [$where, $params];
     }
+
+    public function supprimer(int $id): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare('DELETE FROM order_status_history WHERE order_id = ?')->execute([$id]);
+            $this->db->prepare('DELETE FROM order_lines WHERE order_id = ?')->execute([$id]);
+            $this->db->prepare('DELETE FROM consultations WHERE order_id = ?')->execute([$id]);
+
+            $stmt = $this->db->prepare('DELETE FROM orders WHERE id = ?');
+            $stmt->execute([$id]);
+            $deleted = $stmt->rowCount() > 0;
+
+            $this->db->commit();
+            return $deleted;
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
 }
