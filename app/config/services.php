@@ -14,6 +14,7 @@
  * the raw array and no $app. Skip full wiring in that CLI context.
  */
 
+use App\Api\Reponse;
 use App\Utils\Auth;
 use App\Utils\Config;
 use App\Utils\Csrf;
@@ -100,12 +101,26 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
     $app->response()->write($twig->render($template, $data));
 });
 
-$app->map('notFound', function () use ($app, $twig) {
+$reponse = new Reponse($app);
+
+$app->map('notFound', function () use ($app, $twig, $reponse) {
+    if (str_starts_with((string) $app->request()->url, '/api')) {
+        $app->response()->clearBody();
+        $reponse->erreur('Route introuvable', 401);
+        $app->response()->send();
+        return;
+    }
     $app->response()->clearBody()->status(404)->write($twig->render('errors/404.twig'))->send();
 });
 
-$app->map('error', function (\Throwable $e) use ($app, $twig) {
+$app->map('error', function (\Throwable $e) use ($app, $twig, $reponse) {
     Debugger::log($e, ILogger::EXCEPTION);
+    if (str_starts_with((string) $app->request()->url, '/api')) {
+        $app->response()->clearBody();
+        $reponse->erreur('Erreur interne du serveur', 500);
+        $app->response()->send();
+        return;
+    }
     $app->response()->clearBody()->status(500)->write($twig->render('errors/500.twig'))->send();
 });
 
