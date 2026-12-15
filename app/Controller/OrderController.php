@@ -400,4 +400,22 @@ class OrderController
 
         return true;
     }
+
+    public function destroy($id): void
+    {
+        $id = (int) $id;
+
+        if (!$this->hasValidCsrf()) {
+            return;
+        }
+
+        if (!$this->orders->supprimer($id)) {
+            $this->app->notFound();
+            return;
+        }
+
+        $this->flash->add('success', 'Passage supprimé.');
+        $this->app->redirect('/orders');
+    }
+    
 }
