@@ -233,12 +233,12 @@ Le paramètre de filtre facultatif ?status=, car les clients v1 qui ne l'envoien
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | oui | |
+| Un élément | oui | |
+| Élément inexistant (404) | oui | |
+| Création | oui | |
+| Validation (400) | oui | |
+| Suppression | oui | |
 
 ---
 
@@ -272,8 +272,8 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| ETU003973 | Parties 2 et 3 (Reponse.php, erreurs 404/500 JSON, lecture v1) ; Partie 7 (OrderPresenterV1, OrderPresenterV2, OrderControllerV2, routes /api/v2, tests/v1.sh) ; Parties 0 et 6 en commun | Relecture et tests curl / PHPUnit des Parties 1 (OrderModel::supprimer()), 4, 5 (validation created_by, correction json_decode), 8 et 9 |
+| ETU004074 | artie 1 (OrderModel::supprimer() transactionnel) ; Parties 4 et 5 (POST/PUT/DELETE v1, validation partagée dans OrderValidator) ; Parties 8 et 9 (DeprecationMiddleware, tests/v2.sh, docs/API.md) ; Parties 0 et 6 en commun | Relecture et tests des Parties 2, 3 et 7 |
 
 ---
 
@@ -281,12 +281,12 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 **Trois notions retenues :**
 
-1. …
-2. …
-3. …
+1. Toute nouvelle version d'API devrait utiliser le même modèle et les mêmes règles de validation (`OrderValidator` dans notre cas)
+2. Il est toujours nécessaire d'identifier les changements cassants et compatibles à une version lors de la création d'une nouvelle
+3. En API REST, il est important de respecter les codes de statut adaptés et de prévenir les clients du retrait d'une version
 
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
-…
+Authentification par token pour protéger les routes API POST, PUT et DELETE
 
 
